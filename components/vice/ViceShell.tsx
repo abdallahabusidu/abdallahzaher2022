@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Anton, Mr_Dafoe } from "next/font/google";
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -26,6 +26,8 @@ const script = Mr_Dafoe({
 
 // WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
 const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
+
+const LOAD_MS = 3000;
 
 export const EMAIL = "abdallahabusidu@gmail.com";
 const LOGO = "M2 31 22 4l19 27M12 21h20M32 5h28L38 30h25";
@@ -60,23 +62,26 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState(0);
 
-  // The loading screen shows once per visit; later pages skip it
-  // (read after mount: sessionStorage doesn't exist during server render)
+  // The homepage always opens on the loading screen; inner pages skip it
+  // once the visitor has entered (sessionStorage only exists after mount)
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (sessionStorage.getItem("vice-entered")) setLoader("done");
-  }, []);
+    if (page && sessionStorage.getItem("vice-entered")) setLoader("done");
+  }, [page]);
+  const started = useRef(0);
 
   // Progress crawls toward 90% and completes once the scene and fonts are in
   useEffect(() => {
     if (loader !== "loading") return;
-    const started = performance.now();
+    if (!started.current) started.current = performance.now();
     let fontsReady = false;
     document.fonts.ready.then(() => (fontsReady = true));
     const id = setInterval(() => {
-      setProgress((p) => Math.min(p + (90 - p) * 0.08, 90));
+      // the bar fills over a fixed 3 seconds, then waits for the scene if needed
+      const t = performance.now() - started.current;
+      setProgress(Math.min((t / LOAD_MS) * 100, 99));
       const sceneDone = ready || !document.querySelector("canvas");
-      if (fontsReady && sceneDone && performance.now() - started > 1800) {
+      if (fontsReady && sceneDone && t > LOAD_MS) {
         setProgress(100);
         setLoader("ready");
       }
@@ -203,10 +208,10 @@ export default function ViceShell({ children, page, motion }: Props) {
                   autoFocus
                   onClick={() => enter(true)}
                 >
-                  Enter with sound
+                  Start
                 </button>
                 <button className={s.secondary} onClick={() => enter(false)}>
-                  Enter muted
+                  Start muted
                 </button>
               </div>
             )}
