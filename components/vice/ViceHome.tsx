@@ -96,13 +96,7 @@ export default function ViceHome() {
           { opacity: 0, duration: 0.15 },
           0,
         )
-        .to(`.${s.mask}`, { opacity: 0, duration: 0.3 }, 0.55)
-        .fromTo(
-          `.${s.skyScene}`,
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.15 },
-          0.5,
-        )
+        .to(`.${s.mask}`, { opacity: 0, duration: 0.25 }, 0.4)
         .fromTo(
           `.${s.skyline}`,
           { yPercent: 8, scale: 1.08 },
