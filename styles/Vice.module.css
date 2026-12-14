@@ -5,6 +5,9 @@
   --coral: #ff6f61;
   --gold: #ffb347;
   --night: #0b0612;
+  /* clip, not hidden: tilted marquee and stamps poke past the edge, and
+     clip keeps the sticky scenes working */
+  overflow-x: clip;
   color: var(--ink);
   font-family: Inter, "Helvetica Neue", Arial, sans-serif;
   /* The poster frame: shown before WebGL is ready and without it */
