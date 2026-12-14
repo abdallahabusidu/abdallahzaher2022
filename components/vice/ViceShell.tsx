@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Anton } from "next/font/google";
+import { Anton, Mr_Dafoe } from "next/font/google";
 import { ReactNode, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,6 +15,13 @@ const display = Anton({
   weight: "400",
   subsets: ["latin"],
   variable: "--display",
+});
+
+// neon script for the intro's city name
+const script = Mr_Dafoe({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--script",
 });
 
 // WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
@@ -151,7 +158,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   return (
     <div
-      className={`${s.site} ${display.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""}`}
+      className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""}`}
     >
       <div className={s.world} aria-hidden="true">
         <ViceScene motion={motion} page={page} onReady={() => setReady(true)} />

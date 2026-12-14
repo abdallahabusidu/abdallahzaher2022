@@ -41,9 +41,9 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 
 const frag = /* glsl */ `
 precision highp float;
-uniform sampler2D uDay, uNight;
+uniform sampler2D uDay, uNight, uBoss;
 uniform vec2 uRes, uImg, uMouse;
-uniform float uTime, uMix, uZoom, uFocus;
+uniform float uTime, uMix, uBossMix, uZoom, uFocus;
 varying vec2 vUv;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -97,6 +97,12 @@ void main() {
   vec3 col = mix(day, night, m);
   col += vec3(1.0, 0.42, 0.32) * edge * 1.4;
 
+  // second burn, night to the boss's penthouse, along a gold fuse
+  float m2 = smoothstep(n - 0.04, n + 0.04, uBossMix * 1.3 - 0.15);
+  float edge2 = pow(1.0 - abs(m2 - 0.5) * 2.0, 6.0) * step(0.001, uBossMix) * step(uBossMix, 0.999);
+  if (uBossMix > 0.001) col = mix(col, paint(uBoss, p - warp) * (1.0 + 0.28 * uMix), m2);
+  col += vec3(1.0, 0.75, 0.3) * edge2 * 1.4;
+
   // gentle dim so copy reads over the night scene
   col *= 1.0 - 0.28 * uMix;
 
@@ -120,9 +126,10 @@ function KeyArt({
   page: boolean;
   onReady: () => void;
 }) {
-  const [day, night] = useLoader(THREE.TextureLoader, [
+  const [day, night, boss] = useLoader(THREE.TextureLoader, [
     "/art/key-hero.webp",
     "/art/key-night.webp",
+    "/art/key-boss.webp",
   ]);
   const size = useThree((s) => s.size);
   const mat = useRef<THREE.ShaderMaterial>(null!);
@@ -131,6 +138,8 @@ function KeyArt({
     () => ({
       uDay: { value: day },
       uNight: { value: night },
+      uBoss: { value: boss },
+      uBossMix: { value: 0 },
       uRes: { value: new THREE.Vector2(1, 1) },
       uImg: { value: new THREE.Vector2(2400, 1357) },
       uMouse: { value: new THREE.Vector2() },
@@ -139,7 +148,7 @@ function KeyArt({
       uZoom: { value: 1.06 },
       uFocus: { value: 0.5 },
     }),
-    [day, night, page],
+    [day, night, boss, page],
   );
 
   // useLoader suspends until both paintings are in, so this means "ready"
@@ -167,6 +176,15 @@ function KeyArt({
     u.uMix.value = page
       ? 1
       : THREE.MathUtils.clamp((scrollY - vh * 1.6) / vh, 0, 1);
+    // the boss takes over once the postcards come up
+    const cards = page ? null : document.getElementById("postcards");
+    u.uBossMix.value = cards
+      ? THREE.MathUtils.clamp(
+          (vh - cards.getBoundingClientRect().top) / (vh * 0.9),
+          0,
+          1,
+        )
+      : 0;
     // a slow push-in while the hero scrolls away
     const hero = THREE.MathUtils.clamp((scrollY - vh * 0.85) / vh, 0, 1);
     u.uZoom.value = 1.06 + hero * 0.1;

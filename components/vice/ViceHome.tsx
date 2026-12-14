@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
@@ -94,6 +94,7 @@ const POSTCARDS = [
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
+  const [script, setScript] = useState("Dubai");
 
   useEffect(() => {
     if (!motion || !root.current) return;
@@ -121,7 +122,11 @@ export default function ViceHome() {
           { scale: 30, svgOrigin: "495 480", ease: "power2.in" },
           0,
         )
-        .to(`.${s.introSmall}`, { opacity: 0, duration: 0.15 }, 0)
+        .to(
+          `.${s.introSmall}, .${s.neonWord}`,
+          { opacity: 0, duration: 0.15 },
+          0,
+        )
         .to(`.${s.mask}`, { opacity: 0, duration: 0.3 }, 0.55)
         .fromTo(
           `.${s.heroLine}`,
@@ -246,6 +251,16 @@ export default function ViceHome() {
                 fill="#0b0612"
                 mask="url(#keyhole)"
               />
+              <text
+                x="500"
+                y="215"
+                className={s.neonWord}
+                onAnimationIteration={() =>
+                  setScript((w) => (w === "Dubai" ? "Saudi" : "Dubai"))
+                }
+              >
+                {script}
+              </text>
               <text x="500" y="340" className={s.introSmall}>
                 Abdallah
               </text>
@@ -343,7 +358,11 @@ export default function ViceHome() {
           ))}
         </section>
 
-        <section className={s.section} aria-labelledby="postcards-title">
+        <section
+          id="postcards"
+          className={s.section}
+          aria-labelledby="postcards-title"
+        >
           <h2 id="postcards-title" className={s.bigTitle}>
             Many faces of Zaher
           </h2>
@@ -367,18 +386,45 @@ export default function ViceHome() {
 
         <section id="story" className={s.section} aria-labelledby="story-title">
           <h2 id="story-title" className={s.bigTitle}>
-            The story so far
+            The rap sheet
           </h2>
-          <ol className={s.story}>
-            {EXPERIENCE.map((e) => (
-              <li key={e.index + e.company} className={s.storyRow}>
-                <span className={s.period}>{e.period}</span>
-                <strong>{e.company}</strong>
-                <span>{e.role}</span>
-                <span className={s.place}>{e.location}</span>
-              </li>
-            ))}
-          </ol>
+          <div className={s.rapSheet}>
+            <figure className={s.mugshot}>
+              <img
+                src="/art/key-mugshot.webp"
+                alt="Painted booking photo of Abdallah, smirking"
+                loading="lazy"
+              />
+              <figcaption>
+                <b>Zaher, A.</b>
+                <span>DXB · Most wanted</span>
+              </figcaption>
+            </figure>
+            <div className={s.file}>
+              <p className={s.fileHead}>
+                Criminal record · {EXPERIENCE.length} counts of shipping
+              </p>
+              <ol className={s.story}>
+                {EXPERIENCE.map((e, i) => (
+                  <li key={e.index + e.company} className={s.storyRow}>
+                    <span className={s.count}>
+                      Count {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <strong>{e.company}</strong>
+                    <span>
+                      Charged with: <em>{e.role}</em>
+                    </span>
+                    <span className={s.place}>
+                      {e.period} · {e.location}
+                    </span>
+                    <span className={s.stamp} aria-hidden="true">
+                      Guilty
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </section>
 
         <ViceContact />
