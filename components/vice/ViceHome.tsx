@@ -41,8 +41,8 @@ const POSTCARDS = [
     tilt: 3,
   },
   {
-    src: "/art/key-night.webp",
-    alt: "Painting of Abdallah coding on a laptop above Dubai Marina at night",
+    src: "/art/key-code.webp",
+    alt: "Painting of Abdallah coding on a laptop on a rooftop at night",
     title: "After dark",
     text: "Web, mobile and AI, shipped end to end.",
     tilt: -2,
