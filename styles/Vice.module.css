@@ -851,7 +851,7 @@
 /* Intro wordmark: the letters are holes in the night */
 .introWord {
   font-family: var(--display), Impact, sans-serif;
-  font-size: 300px;
+  font-size: 270px;
   text-anchor: middle;
   fill: #000;
   letter-spacing: 4px;

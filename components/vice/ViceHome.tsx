@@ -81,7 +81,7 @@ export default function ViceHome() {
   useEffect(() => {
     if (!motion || !root.current) return;
     const ctx = gsap.context(() => {
-      // 1. Opening shot: the camera flies into the left stem of the H in ZAHER
+      // 1. Opening shot: the camera flies into the stem of the I in ABUSIDU
       // (495 480 is the centre of that stem in viewBox units, measured in the
       // browser). Chrome drops SVG masks scaled past ~40x, so stop at 30x and
       // dissolve the mask while the stem fills most of the screen.
@@ -101,7 +101,7 @@ export default function ViceHome() {
         })
         .to(
           `.${s.keyhole}`,
-          { scale: 30, svgOrigin: "495 480", ease: "power3.in" },
+          { scale: 30, svgOrigin: "629 500", ease: "power3.in" },
           0,
         )
         .to(
@@ -225,8 +225,8 @@ export default function ViceHome() {
                     fill="#fff"
                   />
                   <g className={s.keyhole}>
-                    <text x="520" y="606" className={s.introWord}>
-                      ZAHER
+                    <text x="500" y="606" className={s.introWord}>
+                      ABUSIDU
                     </text>
                   </g>
                 </mask>
