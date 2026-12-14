@@ -74,6 +74,7 @@ export default function ViceShell({ children, page, motion }: Props) {
     if (page && sessionStorage.getItem("vice-entered")) setLoader("done");
   }, [page]);
   const started = useRef(0);
+  const loaderRef = useRef<HTMLDivElement>(null);
 
   // Progress crawls toward 90% and completes once the scene and fonts are in
   useEffect(() => {
@@ -107,9 +108,49 @@ export default function ViceShell({ children, page, motion }: Props) {
     sfx.boom();
     sfx.whoosh();
     scrollTo(0, 0);
-    // panels fly apart and a neon wipe crosses the screen, then the site
     setLoader("leaving");
-    setTimeout(() => setLoader("done"), motion ? 1400 : 0);
+    const root = loaderRef.current;
+    if (!motion || !root) return setLoader("done");
+
+    // the camera dives into the centre panel while the others burst outward,
+    // a neon wipe crosses (CSS), then the loader fades onto the intro
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    const panels = gsap.utils.toArray<HTMLElement>(`.${s.panel}`, root);
+    const tl = gsap.timeline({ onComplete: () => setLoader("done") });
+    tl.to(root.querySelectorAll(`.${s.loaderBrand}, .${s.loaderStatus}`), {
+      autoAlpha: 0,
+      y: 40,
+      duration: 0.35,
+      ease: "power2.in",
+    });
+    panels.forEach((el, i) => {
+      if (i === 0) {
+        tl.to(
+          el,
+          { scale: 2.6, autoAlpha: 0, duration: 1, ease: "power3.in" },
+          0,
+        );
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - cx;
+      const dy = r.top + r.height / 2 - cy;
+      tl.to(
+        el,
+        {
+          x: dx * 1.4,
+          y: dy * 1.4,
+          rotation: gsap.utils.random(-18, 18),
+          scale: 0.85,
+          autoAlpha: 0,
+          duration: 0.9,
+          ease: "power3.in",
+        },
+        0.05 + Math.hypot(dx, dy) / 6000,
+      );
+    });
+    tl.to(root, { backgroundColor: "rgba(11,6,18,0)", duration: 0.4 }, 0.7);
   };
 
   // Keep the visitor's sound choice across pages (audio needs a gesture to resume)
@@ -179,6 +220,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
       {loader !== "done" && (
         <div
+          ref={loaderRef}
           className={`${s.loader} ${loader === "leaving" ? s.leaving : ""}`}
           role="dialog"
           aria-modal="true"
