@@ -83,6 +83,10 @@ export function useMotion() {
 
 type Props = { children: ReactNode; page?: boolean; motion: boolean };
 
+// Set once the visitor presses Start; lives until the next full page load,
+// so the loading screen shows on a reload but not on in-site navigation
+let enteredThisLoad = false;
+
 export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
   const [sound, setSoundState] = useState(false);
@@ -105,11 +109,14 @@ export default function ViceShell({ children, page, motion }: Props) {
   };
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // The homepage always opens on the loading screen; inner pages skip it
-  // once the visitor has entered (sessionStorage only exists after mount)
+  // The loading screen shows once per page load: navigating back home skips
+  // it, and inner pages also skip it after a visit this session
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (page && sessionStorage.getItem("vice-entered")) setLoader("done");
+    if (enteredThisLoad || (page && sessionStorage.getItem("vice-entered"))) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoader("done");
+      setSoundState(soundOn());
+    }
   }, [page]);
   const started = useRef(0);
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -141,6 +148,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   const enter = async (withSound: boolean) => {
     sessionStorage.setItem("vice-entered", "1");
+    enteredThisLoad = true;
     await setSound(withSound);
     setSoundState(withSound);
     sfx.boom();
