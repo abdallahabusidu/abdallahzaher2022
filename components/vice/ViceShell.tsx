@@ -22,7 +22,8 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { nextStation, setSound, sfx, soundOn } from "./sound";
+import { setSound, sfx, soundOn } from "./sound";
+import { RadioWheel } from "./Overlays";
 import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
@@ -328,12 +329,10 @@ export default function ViceShell({ children, page, motion }: Props) {
   };
 
   // Radio: switching stations also turns the sound on
-  const changeStation = async () => {
-    if (!sound) {
-      await setSound(true);
-      setSoundState(true);
-    }
-    say(`📻 ${nextStation()}`);
+  const [radioOpen, setRadioOpen] = useState(false);
+  const setRadio = async (next: boolean) => {
+    await setSound(next);
+    setSoundState(next);
   };
 
   return (
@@ -449,8 +448,8 @@ export default function ViceShell({ children, page, motion }: Props) {
           </button>
           <button
             className={s.radio}
-            onClick={changeStation}
-            aria-label="Change radio station"
+            onClick={() => setRadioOpen(true)}
+            aria-label="Open the radio"
           >
             FM
           </button>
@@ -484,6 +483,14 @@ export default function ViceShell({ children, page, motion }: Props) {
       <p className={`${s.toast} ${toast ? s.toastOn : ""}`} role="status">
         {toast}
       </p>
+
+      {radioOpen && (
+        <RadioWheel
+          on={sound}
+          setOn={setRadio}
+          close={() => setRadioOpen(false)}
+        />
+      )}
 
       {busted && (
         <div

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
-import { sfx } from "./sound";
+import { STATIONS, sfx, stationIndex, tuneTo } from "./sound";
 import s from "../../styles/Vice.module.css";
 
 type Work = (typeof featuredWork)[number];
@@ -201,6 +201,92 @@ export function CityMap({ close }: { close: () => void }) {
       <p className={s.pauseHint}>
         Pick a mission to set a route and drive there · Esc to close
       </p>
+    </div>
+  );
+}
+
+// Radio selector: station tiles across the top, the world blurred behind
+export function RadioWheel({
+  on,
+  setOn,
+  close,
+}: {
+  on: boolean;
+  setOn: (on: boolean) => Promise<void>;
+  close: () => void;
+}) {
+  useEscape(close);
+  const [pick, setPick] = useState(stationIndex);
+  const choose = async (i: number) => {
+    const next = (i + STATIONS.length) % STATIONS.length;
+    if (!on) await setOn(true);
+    tuneTo(next);
+    setPick(next);
+  };
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === "ArrowLeft") choose(pick - 1);
+      if (e.key === "ArrowRight") choose(pick + 1);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  });
+  const st = STATIONS[pick];
+  return (
+    <div
+      className={s.radioWheel}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Radio"
+      onClick={(e) => e.target === e.currentTarget && close()}
+    >
+      <div className={s.radioBar}>
+        <button
+          className={s.radioArrow}
+          onClick={() => choose(pick - 1)}
+          aria-label="Previous station"
+        >
+          ‹
+        </button>
+        {STATIONS.map((x, i) => (
+          <button
+            key={x.name}
+            className={`${s.station} ${s[`station${i}`]}`}
+            aria-pressed={on && i === pick}
+            aria-label={x.name}
+            onClick={() => choose(i)}
+          >
+            <span aria-hidden="true">
+              {x.name.split(" ").slice(0, -1).join(" ")}
+            </span>
+          </button>
+        ))}
+        <button
+          className={s.radioArrow}
+          onClick={() => choose(pick + 1)}
+          aria-label="Next station"
+        >
+          ›
+        </button>
+        <button
+          className={s.radioOff}
+          onClick={async () => {
+            await setOn(false);
+            close();
+          }}
+        >
+          <X size={16} /> Turn off
+        </button>
+      </div>
+      <div className={s.nowPlaying} aria-live="polite">
+        <b>{on ? st.name : "Radio off"}</b>
+        {on && (
+          <>
+            <span>{st.track}</span>
+            <span>{st.artist}</span>
+          </>
+        )}
+      </div>
     </div>
   );
 }

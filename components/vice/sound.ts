@@ -45,9 +45,24 @@ function startAmbient(c: AudioContext) {
 
 // Radio: three stations of original tracks made for this site
 export const STATIONS = [
-  { name: "Sunset FM 101.2", src: "/audio/sunset.m4a" },
-  { name: "Neon Drive 98.4", src: "/audio/neon.m4a" },
-  { name: "Desert Night 89.7", src: "/audio/desert.m4a" },
+  {
+    name: "Sunset FM 101.2",
+    src: "/audio/sunset.m4a",
+    track: "Golden Hour Drive",
+    artist: "The Jumeirah Tapes",
+  },
+  {
+    name: "Neon Drive 98.4",
+    src: "/audio/neon.m4a",
+    track: "Midnight Marina",
+    artist: "Chrome & Palms",
+  },
+  {
+    name: "Desert Night 89.7",
+    src: "/audio/desert.m4a",
+    track: "Dune Signal",
+    artist: "Oud Machine",
+  },
 ];
 let station = 0;
 let radio: HTMLAudioElement | undefined;
@@ -59,10 +74,13 @@ function tune() {
 }
 
 // Next station; returns its name
-export function nextStation() {
-  station = (station + 1) % STATIONS.length;
+export const stationIndex = () => station;
+
+// Tune to a station by index; returns its name
+export function tuneTo(i: number) {
+  station = (i + STATIONS.length) % STATIONS.length;
   if (ctx) {
-    sweep(0.35, 6000, 800, 0.08); // a burst of tuning static
+    sweep(0.35, 6000, 800, 0.08);
     tune();
   }
   return STATIONS[station].name;
