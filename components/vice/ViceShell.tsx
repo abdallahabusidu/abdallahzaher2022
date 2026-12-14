@@ -5,7 +5,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Briefcase, Code, Mail, Phone, Play } from "lucide-react";
 import { nextStation, setSound, sfx, soundOn } from "./sound";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
@@ -441,20 +441,16 @@ export default function ViceShell({ children, page, motion }: Props) {
 }
 
 const CONTACTS = [
-  { name: "Email", detail: EMAIL, href: `mailto:${EMAIL}` },
-  {
-    name: "GitHub",
-    detail: "abdallahabusidu",
-    href: "https://github.com/abdallahabusidu",
-  },
+  { name: "Mail", icon: Mail, href: `mailto:${EMAIL}` },
+  { name: "GitHub", icon: Code, href: "https://github.com/abdallahabusidu" },
   {
     name: "LinkedIn",
-    detail: "in/abdallahabusidu",
+    icon: Briefcase,
     href: "https://linkedin.com/in/abdallahabusidu",
   },
   {
     name: "YouTube",
-    detail: "@CodewithPosidoon",
+    icon: Play,
     href: "https://www.youtube.com/@CodewithPosidoon",
   },
 ];
@@ -475,23 +471,27 @@ export function ViceContact() {
           <span>21:00</span>
           <span>DXB 5G ▮▮▮</span>
         </div>
-        <p className={s.phoneTitle}>Contacts</p>
-        <ul>
-          {CONTACTS.map((c) => (
-            <li key={c.name}>
-              <a href={c.href}>
-                <i aria-hidden="true">{c.name[0]}</i>
-                <span>
-                  <b>{c.name}</b>
-                  {c.detail}
-                </span>
+        <p className={s.phoneTitle}>Abdallah</p>
+        <ul className={s.apps}>
+          {CONTACTS.map(({ name, icon: Icon, href }) => (
+            <li key={name}>
+              <a href={href}>
+                <i aria-hidden="true">
+                  <Icon size={34} strokeWidth={2.6} />
+                </i>
+                {name}
               </a>
             </li>
           ))}
         </ul>
-        <a className={s.call} href={`mailto:${EMAIL}`}>
-          <span aria-hidden="true">✆</span> Call Abdallah
-        </a>
+        <div className={s.dock}>
+          <a href={`mailto:${EMAIL}`}>
+            <i aria-hidden="true">
+              <Phone size={34} strokeWidth={2.6} />
+            </i>
+            Call Abdallah
+          </a>
+        </div>
       </div>
     </section>
   );
