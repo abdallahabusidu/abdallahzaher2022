@@ -1455,33 +1455,44 @@
 /* Money HUD under the wanted stars */
 .money {
   display: grid;
-  grid-template-columns: auto auto;
-  justify-content: end;
-  gap: 0 10px;
-  margin: 10px 0 0;
+  justify-items: end;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.money li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.money b {
   font:
-    400 18px/1.15 var(--display),
+    900 26px/1 var(--display),
     Impact,
     sans-serif;
-  text-shadow: 2px 2px 0 #0b0612;
-}
-.money dt {
-  align-self: center;
-  font-family: inherit;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.money dd {
-  margin: 0;
+  letter-spacing: 0.02em;
   color: #fff;
   font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 2px 0 #0b0612,
+    0 0 10px rgba(11, 6, 18, 0.8);
 }
-.money .cash {
-  font-size: 28px;
-  color: #6bff8f;
-  -webkit-text-stroke: 1px #0b3d1a;
+/* Round badge: a coloured ring (partly filled) around a dark disc */
+.money i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: var(--ring);
+  background:
+    radial-gradient(#2a2433 58%, transparent 60%),
+    conic-gradient(
+      var(--ring) var(--fill),
+      rgba(255, 255, 255, 0.18) var(--fill)
+    );
+  box-shadow: 0 2px 6px rgba(11, 6, 18, 0.6);
 }
 
 /* Pause menu and map: full-screen game menus */
@@ -2045,12 +2056,14 @@
   .hud {
     top: 76px;
   }
-  .money dt,
-  .money dd:not(.cash) {
-    display: none;
+  .money b {
+    font-size: 18px;
   }
-  .money .cash {
-    font-size: 20px;
+  .money i {
+    width: 26px;
+  }
+  .money svg {
+    width: 12px;
   }
   .mapLayout {
     grid-template-columns: 1fr;

@@ -9,13 +9,16 @@ import {
   ArrowUpRight,
   Briefcase,
   Code,
+  Gem,
+  Landmark,
   Mail,
   MessageCircle,
   Phone,
   Play,
+  Wallet,
 } from "lucide-react";
 import { nextStation, setSound, sfx, soundOn } from "./sound";
-import { addMoney, money, useWallet, type Wallet } from "./money";
+import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
 
@@ -63,7 +66,7 @@ const CHEATS: Record<string, string> = {
   BOSS: "Cheat activated: boss mode",
 };
 // Money cheats: each one pays into an account
-const PAYOUTS: Record<string, [keyof Wallet, number]> = {
+const PAYOUTS: Record<string, [keyof Accounts, number]> = {
   CASH: ["cash", 250000],
   BANK: ["bank", 1000000],
   STASH: ["stash", 100000],
@@ -478,18 +481,29 @@ export default function ViceShell({ children, page, motion }: Props) {
   );
 }
 
-// Cash in green, bank and stash under it, like a game HUD
+// Money counters: a white amount beside a round badge with a coloured ring
+const ACCOUNTS = [
+  { key: "stash", icon: Gem, color: "#c084fc", fill: 0.15 },
+  { key: "cash", icon: Wallet, color: "#4ade80", fill: 0.3 },
+  { key: "bank", icon: Landmark, color: "#5eead4", fill: 0.75 },
+] as const;
+
 function MoneyHud() {
   const w = useWallet();
   return (
-    <dl className={s.money}>
-      <dt>Cash</dt>
-      <dd className={s.cash}>{money(w.cash)}</dd>
-      <dt>Bank</dt>
-      <dd>{money(w.bank)}</dd>
-      <dt>Stash</dt>
-      <dd>{money(w.stash)}</dd>
-    </dl>
+    <ul className={s.money}>
+      {ACCOUNTS.map(({ key, icon: Icon, color, fill }) => (
+        <li key={key} style={{ ["--ring" as string]: color }}>
+          <b>{money(w[key])}</b>
+          <i
+            aria-label={key}
+            style={{ ["--fill" as string]: `${fill * 360}deg` }}
+          >
+            <Icon size={15} strokeWidth={2.6} />
+          </i>
+        </li>
+      ))}
+    </ul>
   );
 }
 
