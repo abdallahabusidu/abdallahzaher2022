@@ -689,7 +689,7 @@
 .storyRow {
   position: relative;
   display: grid;
-  grid-template-columns: 110px 1fr;
+  grid-template-columns: 130px 1fr;
   gap: 4px 20px;
   padding: 20px 110px 20px 0;
   border-bottom: 1px dashed rgba(27, 7, 22, 0.4);
@@ -715,6 +715,72 @@
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding-top: 8px;
+}
+/* Evidence card: the company logo pinned to the file */
+.evidence {
+  grid-row: 1 / span 4;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.logoCard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 64px;
+  padding: 10px 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 2px solid #1b0716;
+  box-shadow: 3px 3px 0 #1b0716;
+  rotate: -3deg;
+  transition:
+    rotate 0.4s cubic-bezier(0.2, 1.6, 0.4, 1),
+    scale 0.4s cubic-bezier(0.2, 1.6, 0.4, 1),
+    box-shadow 0.3s;
+}
+.storyRow:nth-child(even) .logoCard {
+  rotate: 3deg;
+}
+.logoCard img {
+  max-width: 100%;
+  max-height: 40px;
+  object-fit: contain;
+  filter: grayscale(1) contrast(1.2);
+  transition: filter 0.4s;
+}
+.logoCard b {
+  font:
+    400 32px/1 var(--display),
+    Impact,
+    sans-serif;
+  color: #c2185b;
+  letter-spacing: 0.04em;
+}
+/* Camera flash sweeping across on hover */
+.logoCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.95) 50%,
+    transparent 70%
+  );
+  translate: -120% 0;
+}
+.storyRow:hover .logoCard {
+  rotate: 0deg;
+  scale: 1.12;
+  box-shadow: 6px 6px 0 #c2185b;
+}
+.storyRow:hover .logoCard img {
+  filter: none;
+}
+.storyRow:hover .logoCard::after {
+  translate: 120% 0;
+  transition: translate 0.6s ease-out;
 }
 .stamp {
   position: absolute;
@@ -2112,6 +2178,13 @@
   }
   .storyRow > :nth-child(n + 3) {
     grid-column: 1;
+  }
+  .evidence {
+    grid-row: auto;
+    grid-template-columns: 120px auto;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
   }
   .stamp {
     font-size: 15px;

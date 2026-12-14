@@ -36,6 +36,19 @@ const STATS: [string, number][] = [
   ["Shipping", 1],
 ];
 
+// Company logos for the criminal record; the rest get a monogram
+const LOGOS: Record<string, string> = {
+  Eunx: "/logos/eunx.webp",
+  Intella: "/logos/intella.webp",
+  BashSquare: "/logos/bash.webp",
+};
+const initials = (name: string) =>
+  name
+    .split(/[\s/]+/)
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2);
+
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
@@ -427,8 +440,18 @@ export default function ViceHome() {
               <ol className={s.story}>
                 {EXPERIENCE.map((e, i) => (
                   <li key={e.index + e.company} className={s.storyRow}>
-                    <span className={s.count}>
-                      Count {String(i + 1).padStart(2, "0")}
+                    <span className={s.evidence} aria-hidden="true">
+                      <span className={s.logoCard}>
+                        {LOGOS[e.company] ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={LOGOS[e.company]} alt="" />
+                        ) : (
+                          <b>{initials(e.company)}</b>
+                        )}
+                      </span>
+                      <span className={s.count}>
+                        Count {String(i + 1).padStart(2, "0")}
+                      </span>
                     </span>
                     <strong>{e.company}</strong>
                     <span>
