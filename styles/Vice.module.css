@@ -1099,6 +1099,74 @@
   margin-bottom: 18px;
 }
 
+/* Postcard wall */
+.postcards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 3vw, 44px);
+  align-items: start;
+}
+.postcard {
+  position: relative;
+  margin: 0;
+  padding: 12px 12px 0;
+  background: #fff6ef;
+  color: #1b0716;
+  transform: rotate(var(--tilt));
+  box-shadow: 0 30px 70px rgba(10, 2, 20, 0.55);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1),
+    box-shadow 0.5s;
+}
+.postcard:nth-child(3n + 2) {
+  margin-top: 70px;
+}
+.postcard:nth-child(3n) {
+  margin-top: 30px;
+}
+.postcard:hover {
+  transform: rotate(0deg) translateY(-14px) scale(1.03);
+  box-shadow: 0 40px 90px rgba(255, 111, 97, 0.35);
+  z-index: 2;
+}
+.postcard img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.postcard figcaption {
+  padding: 16px 6px 20px;
+}
+.postcard b {
+  display: block;
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, #ff8a3d, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.postcard span {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.postcard i {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  font-style: normal;
+  font-family: var(--display), Impact, sans-serif;
+  font-size: 26px;
+  color: #fff;
+  text-shadow: 2px 2px 0 #1b0716;
+}
+
+/* Phones: text on top, portrait below (guide ch. 11) */
+
 /* Collage: slanted comic panels with black gutters */
 .collage {
   display: grid;
@@ -1166,6 +1234,26 @@
   }
   .stars svg {
     width: 16px;
+  }
+  .postcards {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .postcard:nth-child(n) {
+    margin-top: 0;
+    padding: 6px 6px 0;
+  }
+  .postcard:nth-child(even) {
+    margin-top: 40px;
+  }
+  .postcard b {
+    font-size: 20px;
+  }
+  .postcard span {
+    font-size: 11px;
+  }
+  .postcard figcaption {
+    padding: 10px 4px 12px;
   }
   .heroHud .stats,
   .subtitle {

@@ -7,7 +7,7 @@ import { featuredWork } from "../../data/featuredWork";
 import { EXPERIENCE } from "../../data/experience";
 import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
 import { sfx } from "./sound";
-import Collage from "./Collage";
+import { POSTCARDS } from "./Collage";
 import s from "../../styles/Vice.module.css";
 
 const STACK = [
@@ -162,6 +162,18 @@ export default function ViceHome() {
             scrollTrigger: { trigger: el, scrub: true },
           },
         );
+      });
+
+      // 4. Postcards are dealt onto the table
+      gsap.utils.toArray<HTMLElement>(`.${s.postcard}`).forEach((el, i) => {
+        gsap.from(el, {
+          y: 160,
+          rotate: i % 2 ? 14 : -14,
+          opacity: 0,
+          duration: 1.1,
+          ease: "back.out(1.4)",
+          scrollTrigger: { trigger: el, start: "top 90%" },
+        });
       });
 
       // 5. Story rows rise in
@@ -352,14 +364,29 @@ export default function ViceHome() {
         </section>
 
         <section
-          id="gallery"
+          id="postcards"
           className={s.section}
-          aria-labelledby="gallery-title"
+          aria-labelledby="postcards-title"
         >
-          <h2 id="gallery-title" className={s.bigTitle}>
-            Around Dubai
+          <h2 id="postcards-title" className={s.bigTitle}>
+            Many faces of Zaher
           </h2>
-          <Collage />
+          <div className={s.postcards}>
+            {POSTCARDS.map((p, i) => (
+              <figure
+                key={p.src}
+                className={s.postcard}
+                style={{ ["--tilt" as string]: `${p.tilt}deg` }}
+              >
+                <img src={p.src} alt={p.alt} loading="lazy" />
+                <figcaption>
+                  <b>{p.title}</b>
+                  <span>{p.text}</span>
+                </figcaption>
+                <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section id="story" className={s.section} aria-labelledby="story-title">
