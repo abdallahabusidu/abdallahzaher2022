@@ -1,18 +1,28 @@
 import { useState } from "react";
 import Head from "next/head";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
 import { ALL_PROJECTS } from "../../data/projectsData";
 import { featuredWork } from "../../data/featuredWork";
 import ViceShell, {
   ViceContact,
   useMotion,
 } from "../../components/vice/ViceShell";
-import s from "../../styles/Neon.module.css";
+import s from "../../styles/Vice.module.css";
+
 const categories = [
   "All",
   ...Array.from(new Set(ALL_PROJECTS.map((p) => p.category))),
 ];
+
+const ACCENTS = {
+  amber: "#ffbe5c",
+  pink: "#ff6fa0",
+  indigo: "#8b7bff",
+  teal: "#4fd1c5",
+};
+
+// The archive as a side-quest log: category tabs, a search box and quest cards
 export default function Projects() {
   const motion = useMotion();
   const [category, setCategory] = useState("All");
@@ -26,99 +36,105 @@ export default function Projects() {
   );
   return (
     <ViceShell page motion={motion}>
-      <div className={s.site} id="top">
-        <Head>
-          <title>Project archive — Abdallah Zaher</title>
-          <meta
-            name="description"
-            content="Browse Abdallah Zaher's complete collection of web, mobile, AI and creative coding projects."
-          />
-        </Head>
-        <a className={s.skip} href="#archive">
-          Skip to project archive
-        </a>
-        <main className={s.case} id="archive">
-          <Link href="/#missions" className={s.backLink}>
-            <ArrowLeft size={15} /> Selected work
-          </Link>
-          <div className={s.caseHeading}>
-            <span className={s.label}>
-              PRODUCTS / EXPERIMENTS / EXPLORATIONS
-            </span>
-            <h1>The archive.</h1>
-            <p className={s.caseLead}>
-              A collection of things built, ideas explored,
-              <br />
-              and lessons put into practice.
-            </p>
-          </div>
-          <div className={s.filters}>
-            <label htmlFor="search">Search projects</label>
-            <input
-              id="search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Project, technology, or keyword"
-            />
-            <label htmlFor="category">Category</label>
-            <select
-              id="category"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
+      <Head>
+        <title>Side quests — Abdallah Zaher</title>
+        <meta
+          name="description"
+          content="Browse Abdallah Zaher's complete collection of web, mobile, AI and creative coding projects."
+        />
+      </Head>
+      <section className={s.section} aria-labelledby="archive-title">
+        <Link href="/#missions" className={s.missionLink}>
+          <ArrowLeft size={15} /> Main missions
+        </Link>
+        <p className={s.eyebrow} style={{ marginTop: 32 }}>
+          Products · Experiments · Explorations
+        </p>
+        <h1 id="archive-title" className={s.bigTitle}>
+          Side quests
+        </h1>
+        <p className={s.questCount} aria-live="polite">
+          <b>{filtered.length}</b> / {ALL_PROJECTS.length} side quests
+          {category !== "All" && ` in ${category}`}
+        </p>
+
+        <div className={s.questTabs} role="group" aria-label="Category">
+          {categories.map((c) => (
+            <button
+              key={c}
+              aria-pressed={category === c}
+              onClick={() => setCategory(c)}
             >
-              {categories.map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </div>
-          <p className={s.resultsCount} aria-live="polite">
-            {filtered.length} {filtered.length === 1 ? "project" : "projects"}
-          </p>
-          <div>
-            {filtered.map((p) => {
-              const featured = featuredWork.find((f) => f.title === p.title);
-              return (
-                <article key={p.index} className={s.archiveRow}>
-                  <span className={s.label}>{p.category}</span>
-                  <h2>{p.title}</h2>
-                  <p>{p.result}</p>
-                  <div className={s.tags}>
-                    {p.stack.map((t) => (
-                      <span key={t}>{t}</span>
-                    ))}
-                  </div>
-                  {featured ? (
-                    <Link href={`/work/${featured.slug}`}>
-                      View project <ArrowUpRight size={15} />
-                    </Link>
-                  ) : p.href ? (
-                    <a href={p.href} target="_blank" rel="noopener noreferrer">
-                      Explore project <ArrowUpRight size={15} />
-                    </a>
-                  ) : (
-                    <span className={s.resultsCount}>Private project</span>
-                  )}
-                </article>
-              );
-            })}
-          </div>
-          {!filtered.length && (
-            <div className={s.emptyState}>
-              <p>No matching projects. Try a different keyword or category.</p>
-              <button
-                className={s.secondaryButton}
-                onClick={() => {
-                  setQuery("");
-                  setCategory("All");
-                }}
+              {c}
+            </button>
+          ))}
+        </div>
+        <label className={s.questSearch}>
+          <Search size={18} aria-hidden="true" />
+          <input
+            aria-label="Search projects"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search a project, technology or keyword"
+          />
+        </label>
+
+        <div className={s.quests}>
+          {filtered.map((p) => {
+            const featured = featuredWork.find((f) => f.title === p.title);
+            const href = featured ? `/work/${featured.slug}` : p.href;
+            return (
+              <article
+                key={p.index}
+                className={s.quest}
+                style={{ ["--accent" as string]: ACCENTS[p.accent] }}
               >
-                Clear filters
-              </button>
-            </div>
-          )}
-        </main>
-      </div>
+                <div className={s.questTop}>
+                  <span className={s.eyebrow}>{p.category}</span>
+                  <i aria-hidden="true">{p.index}</i>
+                </div>
+                <h2>{p.title}</h2>
+                <p>{p.result}</p>
+                <ul>
+                  {p.stack.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+                {href ? (
+                  <Link
+                    href={href}
+                    className={s.missionLink}
+                    {...(featured
+                      ? {}
+                      : { target: "_blank", rel: "noopener noreferrer" })}
+                  >
+                    {featured ? "Main mission" : "Start quest"}{" "}
+                    <ArrowUpRight size={15} />
+                  </Link>
+                ) : (
+                  <span className={s.classified}>Classified</span>
+                )}
+              </article>
+            );
+          })}
+        </div>
+
+        {!filtered.length && (
+          <div className={s.questEmpty}>
+            <p>No quests match. Try another keyword or category.</p>
+            <button
+              className={s.secondary}
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </section>
       <ViceContact />
     </ViceShell>
   );

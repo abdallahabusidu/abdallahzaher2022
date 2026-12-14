@@ -1498,6 +1498,159 @@
   white-space: nowrap;
 }
 
+/* Archive: a side-quest log */
+.questCount {
+  margin: 8px 0 28px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.questCount b {
+  font:
+    400 34px/1 var(--display),
+    Impact,
+    sans-serif;
+  color: var(--gold);
+}
+.questTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.questTabs button {
+  padding: 9px 14px;
+  background: rgba(11, 6, 18, 0.6);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+  font:
+    400 17px/1 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.questTabs [aria-pressed="true"] {
+  background: linear-gradient(180deg, #d63ad6, #ff6fa0 60%, #ffbe5c);
+  border-color: #5b1a8c;
+  color: #0b0612;
+}
+.questSearch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 560px;
+  padding: 0 16px;
+  background: rgba(11, 6, 18, 0.72);
+  border-left: 3px solid var(--gold);
+  color: var(--muted);
+}
+.questSearch input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px 0;
+  background: none;
+  border: 0;
+  outline: 0;
+  color: #fff;
+  font-size: 16px;
+}
+.questSearch:focus-within {
+  outline: 2px solid var(--gold);
+}
+.quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+  margin-top: 36px;
+}
+.quest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px 20px 22px;
+  background: rgba(14, 7, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 4px solid var(--accent);
+  backdrop-filter: blur(6px);
+  transition:
+    translate 0.35s cubic-bezier(0.2, 1.4, 0.4, 1),
+    box-shadow 0.35s;
+}
+.quest:hover {
+  translate: 0 -6px;
+  box-shadow: 0 24px 50px rgba(10, 2, 20, 0.6);
+}
+.questTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+}
+.questTop .eyebrow {
+  margin: 0;
+  color: var(--accent);
+}
+.questTop i {
+  font:
+    400 34px/0.8 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent);
+}
+.quest h2 {
+  margin: 0;
+  font:
+    400 30px/0.95 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.quest p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.quest ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.quest li {
+  padding: 4px 9px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.quest .missionLink {
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--accent);
+}
+.classified {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border: 2px solid #ff3b3b;
+  color: #ff3b3b;
+  font:
+    400 16px/1 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  rotate: -4deg;
+}
+.questEmpty {
+  margin-top: 40px;
+}
+
 /* Contact as an in-game phone */
 .phone {
   width: min(340px, 100%);
