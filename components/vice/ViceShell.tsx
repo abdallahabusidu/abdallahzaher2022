@@ -15,6 +15,7 @@ import {
   Play,
 } from "lucide-react";
 import { nextStation, setSound, sfx, soundOn } from "./sound";
+import { addMoney, money, useWallet, type Wallet } from "./money";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
 
@@ -52,6 +53,7 @@ const TIPS = [
   "Tip: turn the sound on for the full drive.",
   "Tip: a clear brief is the fastest car in the city.",
   "Tip: type RAIN, NIGHT or BOSS anywhere on the site.",
+  "Tip: short on cash? Type CASH, BANK or STASH.",
 ];
 
 // Cheat codes: typed anywhere, each toggles a class on the site
@@ -59,6 +61,12 @@ const CHEATS: Record<string, string> = {
   RAIN: "Cheat activated: monsoon",
   NIGHT: "Cheat activated: midnight",
   BOSS: "Cheat activated: boss mode",
+};
+// Money cheats: each one pays into an account
+const PAYOUTS: Record<string, [keyof Wallet, number]> = {
+  CASH: ["cash", 250000],
+  BANK: ["bank", 1000000],
+  STASH: ["stash", 100000],
 };
 
 export function useMotion() {
@@ -222,6 +230,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       if (level === 5 && !page && !sessionStorage.getItem("vice-busted")) {
         sessionStorage.setItem("vice-busted", "1");
         setBusted(true);
+        addMoney("cash", -5000); // the fine
         sfx.busted();
       }
     };
@@ -239,6 +248,15 @@ export default function ViceShell({ children, page, motion }: Props) {
       if (e.key === "Escape") setBusted(false);
       if (!/^[a-z]$/i.test(e.key)) return;
       typed = (typed + e.key.toUpperCase()).slice(-5);
+      const pay = Object.keys(PAYOUTS).find((c) => typed.endsWith(c));
+      if (pay) {
+        typed = "";
+        sfx.cheat();
+        const [account, amount] = PAYOUTS[pay];
+        addMoney(account, amount);
+        say(`Cheat activated: +${money(amount)} ${account}`);
+        return;
+      }
       const code = Object.keys(CHEATS).find((c) => typed.endsWith(c));
       if (!code) return;
       typed = "";
@@ -414,6 +432,7 @@ export default function ViceShell({ children, page, motion }: Props) {
           ))}
         </div>
         <span>Wanted by your next team</span>
+        <MoneyHud />
       </div>
 
       {cheats.includes("RAIN") && <div className={s.rain} aria-hidden="true" />}
@@ -430,6 +449,7 @@ export default function ViceShell({ children, page, motion }: Props) {
           aria-labelledby="busted-title"
         >
           <h2 id="busted-title">Busted</h2>
+          <p className={s.fine}>Fine paid · −$5,000</p>
           <p>
             Five stars. You scrolled through every mission, so you&apos;re
             clearly interested. Time to talk.
@@ -450,6 +470,21 @@ export default function ViceShell({ children, page, motion }: Props) {
   );
 }
 
+// Cash in green, bank and stash under it, like a game HUD
+function MoneyHud() {
+  const w = useWallet();
+  return (
+    <dl className={s.money}>
+      <dt>Cash</dt>
+      <dd className={s.cash}>{money(w.cash)}</dd>
+      <dt>Bank</dt>
+      <dd>{money(w.bank)}</dd>
+      <dt>Stash</dt>
+      <dd>{money(w.stash)}</dd>
+    </dl>
+  );
+}
+
 const CONTACTS = [
   { name: "Mail", icon: Mail, href: `mailto:${EMAIL}` },
   { name: "GitHub", icon: Code, href: "https://github.com/abdallahabusidu" },
@@ -467,6 +502,7 @@ const CONTACTS = [
 
 // Contact as an in-game phone: the contact list, then the call button
 export function ViceContact() {
+  const w = useWallet();
   return (
     <section className={s.contact} aria-labelledby="contact-title">
       <div>
@@ -482,6 +518,13 @@ export function ViceContact() {
           <span>DXB 5G ▮▮▮</span>
         </div>
         <p className={s.phoneTitle}>Abdallah</p>
+        <div className={s.bankWidget}>
+          <span>Creek Bank · Dubai</span>
+          <b>{money(w.bank)}</b>
+          <small>
+            Cash {money(w.cash)} · Stash {money(w.stash)}
+          </small>
+        </div>
         <ul className={s.apps}>
           {CONTACTS.map(({ name, icon: Icon, href }) => (
             <li key={name}>

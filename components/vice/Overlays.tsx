@@ -83,21 +83,31 @@ export function PauseMenu({ work, close }: { work: Work; close: () => void }) {
 }
 
 // Pin spots on the stylised map, in % of its width and height
+// Pin spots on the map art (percent of width, height) and the player's spot
 const PINS = [
-  [20, 64],
-  [46, 50],
-  [62, 76],
-  [82, 56],
+  [40, 24],
+  [58, 56],
+  [74, 34],
+  [36, 82],
+];
+const YOU = [48, 70];
+const DISTRICTS = [
+  ["The Palm", 14, 50],
+  ["Marina", 22, 76],
+  ["Downtown", 44, 46],
+  ["Creek", 70, 9],
+  ["Dunes", 88, 62],
 ];
 
-// The hero minimap opened full screen, with a pin per mission
 export function CityMap({ close }: { close: () => void }) {
   useEscape(close);
+  const [active, setActive] = useState(0);
   const go = (slug: string) => {
     close();
     sfx.click();
     document.getElementById(`mission-${slug}`)?.scrollIntoView();
   };
+  const [tx, ty] = PINS[active % PINS.length];
   return (
     <div
       className={s.map}
@@ -119,35 +129,78 @@ export function CityMap({ close }: { close: () => void }) {
           <X size={22} />
         </button>
       </div>
-      <div className={s.mapBoard}>
-        <svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true">
-          <path className={s.mapSea} d="M0 0h100v70H0z" />
-          <path
-            className={s.mapLand}
-            d="M0 70V34c8-2 14-8 22-9s12 4 20 1 10-10 18-11 14 5 22 2 12-7 18-8v61z"
-          />
-          <path
-            className={s.mapRoad}
-            d="M4 60c18-6 30-20 46-22s30 8 46-4M30 70c4-14 14-24 26-30M64 70c0-10 6-20 14-26"
-          />
-        </svg>
-        {featuredWork.map((w, i) => (
-          <button
-            key={w.slug}
-            className={s.mapPin}
-            style={{
-              left: `${PINS[i % PINS.length][0]}%`,
-              top: `${PINS[i % PINS.length][1]}%`,
-              ["--accent" as string]: w.color,
-            }}
-            onClick={() => go(w.slug)}
+      <div className={s.mapLayout}>
+        <ol className={s.mapLegend}>
+          {featuredWork.map((w, i) => (
+            <li key={w.slug}>
+              <button
+                aria-current={i === active}
+                style={{ ["--accent" as string]: w.color }}
+                onMouseEnter={() => setActive(i)}
+                onFocus={() => setActive(i)}
+                onClick={() => go(w.slug)}
+              >
+                <i aria-hidden="true">{i + 1}</i>
+                <span>
+                  <b>{w.title}</b>
+                  {w.category}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ol>
+        <div className={s.mapBoard}>
+          {DISTRICTS.map(([name, x, y]) => (
+            <span
+              key={name}
+              className={s.district}
+              style={{ left: `${x}%`, top: `${y}%` }}
+              aria-hidden="true"
+            >
+              {name}
+            </span>
+          ))}
+          <svg
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
           >
-            <i aria-hidden="true">{i + 1}</i>
-            <span>{w.title}</span>
-          </button>
-        ))}
+            <path
+              key={active}
+              className={s.mapRoute}
+              d={`M${YOU[0]} ${YOU[1]} L${YOU[0]} ${ty} L${tx} ${ty}`}
+            />
+          </svg>
+          <span
+            className={s.you}
+            style={{ left: `${YOU[0]}%`, top: `${YOU[1]}%` }}
+            aria-hidden="true"
+          />
+          {featuredWork.map((w, i) => (
+            <button
+              key={w.slug}
+              className={`${s.mapPin} ${i === active ? s.mapPinOn : ""}`}
+              style={{
+                left: `${PINS[i % PINS.length][0]}%`,
+                top: `${PINS[i % PINS.length][1]}%`,
+                ["--accent" as string]: w.color,
+              }}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => go(w.slug)}
+              aria-label={`Drive to ${w.title}`}
+            >
+              <i aria-hidden="true">{i + 1}</i>
+              <span aria-hidden="true">{w.title}</span>
+            </button>
+          ))}
+          <span className={s.compass} aria-hidden="true">
+            N
+          </span>
+        </div>
       </div>
-      <p className={s.pauseHint}>Pick a pin to drive there · Esc to close</p>
+      <p className={s.pauseHint}>
+        Pick a mission to set a route and drive there · Esc to close
+      </p>
     </div>
   );
 }

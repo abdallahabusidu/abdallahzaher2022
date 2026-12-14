@@ -1,4 +1,4 @@
-// Original sound design, synthesized live with Web Audio: no sampled game audio.
+// Original sound design: Web Audio effects plus original radio tracks made for this site.
 // Off until the visitor opts in (browsers block audio before a gesture anyway).
 
 let ctx: AudioContext | null = null;
@@ -15,7 +15,7 @@ function noiseBuffer(c: AudioContext, seconds: number) {
   return buf;
 }
 
-// Ambient bed: a slow synth pad over a filtered "ocean" wash
+// Ambient bed: a filtered "ocean" wash under the radio
 function startAmbient(c: AudioContext) {
   const sea = c.createBufferSource();
   sea.buffer = noiseBuffer(c, 4);
@@ -34,66 +34,28 @@ function startAmbient(c: AudioContext) {
   sea.start();
   swell.start();
 
-  const padFilter = c.createBiquadFilter();
-  padFilter.type = "lowpass";
-  padFilter.frequency.value = 900;
-  padFilter.Q.value = 4;
-  const padGain = c.createGain();
-  padGain.gain.value = 0.009;
-  padFilter.connect(padGain).connect(master);
-  // Five notes, each doubled and detuned for width; the station sets the chord
-  for (let n = 0; n < 5; n++) {
-    for (const det of [-7, 7]) {
-      const o = c.createOscillator();
-      o.type = "sawtooth";
-      o.detune.value = det;
-      o.connect(padFilter);
-      o.start();
-      pad.push(o);
-    }
-  }
-  const lfo = c.createOscillator(); // the filter breathes
-  const lfoDepth = c.createGain();
-  lfoDepth.gain.value = 500;
-  lfo.connect(lfoDepth).connect(padFilter.frequency);
-  lfo.start();
-  padLfo = lfo;
-  padCut = padFilter;
-  tune(c);
+  // The radio: an original track per station, looped through the master volume
+  radio = new Audio();
+  radio.loop = true;
+  const radioGain = c.createGain();
+  radioGain.gain.value = 0.35;
+  c.createMediaElementSource(radio).connect(radioGain).connect(master);
+  tune();
 }
 
-// Radio: three original stations, each a chord, filter colour and breathing rate
+// Radio: three stations of original tracks made for this site
 export const STATIONS = [
-  {
-    name: "Sunset FM 101.2",
-    chord: [110, 130.81, 164.81, 196, 246.94],
-    cut: 900,
-    rate: 0.07,
-  },
-  {
-    name: "Neon Drive 98.4",
-    chord: [87.31, 130.81, 174.61, 220, 261.63],
-    cut: 1500,
-    rate: 0.5,
-  },
-  {
-    name: "Desert Night 89.7",
-    chord: [73.42, 110, 146.83, 174.61, 220],
-    cut: 600,
-    rate: 0.03,
-  },
+  { name: "Sunset FM 101.2", src: "/audio/sunset.m4a" },
+  { name: "Neon Drive 98.4", src: "/audio/neon.m4a" },
+  { name: "Desert Night 89.7", src: "/audio/desert.m4a" },
 ];
 let station = 0;
-const pad: OscillatorNode[] = [];
-let padLfo: OscillatorNode | undefined;
-let padCut: BiquadFilterNode | undefined;
+let radio: HTMLAudioElement | undefined;
 
-function tune(c: AudioContext) {
-  const st = STATIONS[station];
-  const t = c.currentTime;
-  pad.forEach((o, i) => o.frequency.setTargetAtTime(st.chord[i >> 1], t, 0.4));
-  padCut?.frequency.setTargetAtTime(st.cut, t, 0.4);
-  padLfo?.frequency.setTargetAtTime(st.rate, t, 0.4);
+function tune() {
+  if (!radio) return;
+  radio.src = STATIONS[station].src;
+  if (on) radio.play().catch(() => {});
 }
 
 // Next station; returns its name
@@ -101,7 +63,7 @@ export function nextStation() {
   station = (station + 1) % STATIONS.length;
   if (ctx) {
     sweep(0.35, 6000, 800, 0.08); // a burst of tuning static
-    tune(ctx);
+    tune();
   }
   return STATIONS[station].name;
 }
@@ -117,7 +79,10 @@ export async function setSound(next: boolean) {
     startAmbient(ctx);
   }
   if (!ctx) return;
-  if (next) await ctx.resume();
+  if (next) {
+    await ctx.resume();
+    radio?.play().catch(() => {});
+  } else radio?.pause();
   master.gain.setTargetAtTime(next ? 0.9 : 0, ctx.currentTime, 0.25);
 }
 
