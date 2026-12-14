@@ -833,9 +833,11 @@
 /* Postcards: painted key art dealt like a hand of cards */
 .postcards {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(20px, 3vw, 44px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 340px));
+  justify-content: center;
+  gap: clamp(30px, 6vw, 110px);
   align-items: start;
+  padding: clamp(40px, 8vh, 100px) 24px;
 }
 .postcard {
   position: relative;
@@ -849,11 +851,8 @@
     transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1),
     box-shadow 0.5s;
 }
-.postcard:nth-child(3n + 2) {
-  margin-top: 70px;
-}
-.postcard:nth-child(3n) {
-  margin-top: 30px;
+.postcard:nth-child(2) {
+  margin-top: 90px;
 }
 .postcard:hover {
   transform: rotate(0deg) translateY(-14px) scale(1.03);
@@ -968,8 +967,9 @@
     font-size: 15px;
   }
   .postcards {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 210px));
     gap: 16px;
+    padding: 40px 12px;
   }
   .postcard:nth-child(n) {
     margin-top: 0;

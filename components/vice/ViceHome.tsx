@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
@@ -90,6 +90,32 @@ const POSTCARDS = [
     tilt: -3,
   },
 ];
+
+type Card = (typeof POSTCARDS)[number];
+
+// A small hand of painted cards dealt between sections
+function Postcards({ cards, id }: { cards: Card[]; id?: string }) {
+  return (
+    <div id={id} className={s.postcards}>
+      {cards.map((p) => (
+        <figure
+          key={p.src}
+          className={s.postcard}
+          style={{ ["--tilt" as string]: `${p.tilt}deg` }}
+        >
+          <img src={p.src} alt={p.alt} loading="lazy" />
+          <figcaption>
+            <b>{p.title}</b>
+            <span>{p.text}</span>
+          </figcaption>
+          <i aria-hidden="true">
+            {String(POSTCARDS.indexOf(p) + 1).padStart(2, "0")}
+          </i>
+        </figure>
+      ))}
+    </div>
+  );
+}
 
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
@@ -310,6 +336,8 @@ export default function ViceHome() {
           </div>
         </div>
 
+        <Postcards cards={POSTCARDS.slice(0, 2)} />
+
         <section
           id="missions"
           className={s.section}
@@ -319,70 +347,48 @@ export default function ViceHome() {
             Missions
           </h2>
           {featuredWork.map((w, i) => (
-            <article
-              key={w.slug}
-              className={`${s.mission} ${i % 2 ? s.flip : ""}`}
-              style={{ ["--accent" as string]: w.color }}
-            >
-              <Link
-                href={`/work/${w.slug}`}
-                className={s.frame}
-                aria-label={`Open ${w.title}`}
+            <Fragment key={w.slug}>
+              <article
+                className={`${s.mission} ${i % 2 ? s.flip : ""}`}
+                style={{ ["--accent" as string]: w.color }}
               >
-                <img src={w.image} alt="" loading="lazy" />
-                <span className={s.frameNo}>
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </Link>
-              <div className={s.missionCopy}>
-                <p className={s.eyebrow}>
-                  Mission {String(i + 1).padStart(2, "0")} · {w.category}
-                </p>
-                <h3>{w.title}</h3>
-                <p className={s.summary}>{w.summary}</p>
-                <p className={s.detail}>{w.detail}</p>
-                <ul>
-                  {w.features.map((f) => (
-                    <li key={f}>{f}</li>
-                  ))}
-                </ul>
-                <Link href={`/work/${w.slug}`} className={s.missionLink}>
-                  Open mission <ArrowUpRight size={16} />
+                <Link
+                  href={`/work/${w.slug}`}
+                  className={s.frame}
+                  aria-label={`Open ${w.title}`}
+                >
+                  <img src={w.image} alt="" loading="lazy" />
+                  <span className={s.frameNo}>
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
                 </Link>
-                <div className={s.passed} aria-hidden="true">
-                  <b>Mission passed</b>
-                  <span>Shipped to real users</span>
+                <div className={s.missionCopy}>
+                  <p className={s.eyebrow}>
+                    Mission {String(i + 1).padStart(2, "0")} · {w.category}
+                  </p>
+                  <h3>{w.title}</h3>
+                  <p className={s.summary}>{w.summary}</p>
+                  <p className={s.detail}>{w.detail}</p>
+                  <ul>
+                    {w.features.map((f) => (
+                      <li key={f}>{f}</li>
+                    ))}
+                  </ul>
+                  <Link href={`/work/${w.slug}`} className={s.missionLink}>
+                    Open mission <ArrowUpRight size={16} />
+                  </Link>
+                  <div className={s.passed} aria-hidden="true">
+                    <b>Mission passed</b>
+                    <span>Shipped to real users</span>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+              {i < 3 && <Postcards cards={POSTCARDS.slice(2 + i, 3 + i)} />}
+            </Fragment>
           ))}
         </section>
 
-        <section
-          id="postcards"
-          className={s.section}
-          aria-labelledby="postcards-title"
-        >
-          <h2 id="postcards-title" className={s.bigTitle}>
-            Many faces of Zaher
-          </h2>
-          <div className={s.postcards}>
-            {POSTCARDS.map((p, i) => (
-              <figure
-                key={p.src}
-                className={s.postcard}
-                style={{ ["--tilt" as string]: `${p.tilt}deg` }}
-              >
-                <img src={p.src} alt={p.alt} loading="lazy" />
-                <figcaption>
-                  <b>{p.title}</b>
-                  <span>{p.text}</span>
-                </figcaption>
-                <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
-              </figure>
-            ))}
-          </div>
-        </section>
+        <Postcards cards={POSTCARDS.slice(5, 7)} id="postcards" />
 
         <section id="story" className={s.section} aria-labelledby="story-title">
           <h2 id="story-title" className={s.bigTitle}>
@@ -426,6 +432,8 @@ export default function ViceHome() {
             </div>
           </div>
         </section>
+
+        <Postcards cards={POSTCARDS.slice(7)} />
 
         <ViceContact />
       </div>
