@@ -135,8 +135,8 @@ export default function ViceHome() {
           scrollTrigger: {
             trigger: `.${s.opening}`,
             start: "top top",
-            end: "+=80%",
-            scrub: 1,
+            end: "+=220%",
+            scrub: 1.5,
             onUpdate: (self) => {
               if (self.progress > 0.03 && !whooshed) sfx.whoosh();
               whooshed = self.progress > 0.01;
@@ -145,7 +145,7 @@ export default function ViceHome() {
         })
         .to(
           `.${s.keyhole}`,
-          { scale: 30, svgOrigin: "495 480", ease: "power2.in" },
+          { scale: 30, svgOrigin: "495 480", ease: "power3.in" },
           0,
         )
         .to(
@@ -176,7 +176,7 @@ export default function ViceHome() {
               trigger: el,
               start: "top 85%",
               end: "top 30%",
-              scrub: 1,
+              scrub: 1.5,
             },
           })
           .fromTo(

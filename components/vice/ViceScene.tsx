@@ -175,7 +175,7 @@ function KeyArt({
     // day turns to night as the missions come up
     u.uMix.value = page
       ? 1
-      : THREE.MathUtils.clamp((scrollY - vh * 1.6) / vh, 0, 1);
+      : THREE.MathUtils.clamp((scrollY - vh * 3.0) / vh, 0, 1);
     // the boss takes over once the postcards come up
     const cards = page ? null : document.getElementById("postcards");
     u.uBossMix.value = cards
@@ -186,7 +186,7 @@ function KeyArt({
         )
       : 0;
     // a slow push-in while the hero scrolls away
-    const hero = THREE.MathUtils.clamp((scrollY - vh * 0.85) / vh, 0, 1);
+    const hero = THREE.MathUtils.clamp((scrollY - vh * 2.2) / vh, 0, 1);
     u.uZoom.value = 1.06 + hero * 0.1;
     if (motion) {
       const m = u.uMouse.value;
