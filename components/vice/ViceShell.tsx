@@ -8,6 +8,8 @@ import Lenis from "lenis";
 import {
   ArrowUpRight,
   Briefcase,
+  Car,
+  Cctv,
   Code,
   Gem,
   Landmark,
@@ -15,6 +17,9 @@ import {
   MessageCircle,
   Phone,
   Play,
+  Shirt,
+  User,
+  Users,
   Wallet,
 } from "lucide-react";
 import { nextStation, setSound, sfx, soundOn } from "./sound";
@@ -94,6 +99,9 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
   const [sound, setSoundState] = useState(false);
   const [stars, setStars] = useState(0);
+  // Line of sight: "seen" while scrolling (white), "losing" just after
+  // (flashing white), then "search" (red) once the visitor stops
+  const [sight, setSight] = useState<"seen" | "losing" | "search">("search");
   const [loader, setLoader] = useState<
     "loading" | "ready" | "leaving" | "done"
   >("loading");
@@ -228,6 +236,24 @@ export default function ViceShell({ children, page, motion }: Props) {
     return () => {
       removeEventListener("pointerover", over);
       removeEventListener("click", click);
+    };
+  }, []);
+
+  useEffect(() => {
+    let lose: ReturnType<typeof setTimeout>;
+    let search: ReturnType<typeof setTimeout>;
+    const seen = () => {
+      setSight("seen");
+      clearTimeout(lose);
+      clearTimeout(search);
+      lose = setTimeout(() => setSight("losing"), 300);
+      search = setTimeout(() => setSight("search"), 2200);
+    };
+    addEventListener("scroll", seen, { passive: true });
+    return () => {
+      removeEventListener("scroll", seen);
+      clearTimeout(lose);
+      clearTimeout(search);
     };
   }, []);
 
@@ -435,13 +461,20 @@ export default function ViceShell({ children, page, motion }: Props) {
       </header>
 
       <div className={s.hud} aria-hidden="true">
-        <div className={s.stars}>
+        <div className={`${s.stars} ${s[sight]}`}>
           {[0, 1, 2, 3, 4].map((i) => (
             <svg key={i} viewBox="0 0 24 24" className={i < stars ? s.lit : ""}>
               <path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z" />
             </svg>
           ))}
         </div>
+        <ul className={s.clues}>
+          {CLUES.slice(0, stars).map(({ icon: Icon, label }) => (
+            <li key={label} title={label}>
+              <Icon size={16} strokeWidth={2.4} />
+            </li>
+          ))}
+        </ul>
         <span>Wanted by your next team</span>
         <MoneyHud />
       </div>
@@ -480,6 +513,15 @@ export default function ViceShell({ children, page, motion }: Props) {
     </div>
   );
 }
+
+// Clues the "police" pick up, one more per wanted star
+const CLUES = [
+  { icon: User, label: "They know what you look like" },
+  { icon: Cctv, label: "Caught on camera reading the missions" },
+  { icon: Car, label: "Your ride has been spotted" },
+  { icon: Shirt, label: "They know what you're wearing" },
+  { icon: Users, label: "You're travelling with a crew" },
+];
 
 // Money counters: a white amount beside a round badge with a coloured ring
 const ACCOUNTS = [

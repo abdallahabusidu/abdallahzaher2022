@@ -1077,24 +1077,62 @@
   gap: 4px;
   justify-content: flex-end;
 }
+/* Wanted stars: unlit ones are empty outlines; lit ones are red while the
+   search is on, white while you're seen (scrolling), flashing as you lose them */
 .stars svg {
   width: 22px;
-  fill: rgba(11, 6, 18, 0.45);
-  stroke: rgba(255, 255, 255, 0.85);
-  stroke-width: 1.5;
+  fill: transparent;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 1px 2px rgba(11, 6, 18, 0.8));
   transition:
-    fill 0.3s,
-    transform 0.3s;
+    fill 0.25s,
+    stroke 0.25s,
+    scale 0.3s;
 }
 .stars .lit {
-  fill: var(--gold);
+  fill: #e0242f;
   stroke: #1b0716;
-  transform: scale(1.15);
-  animation: blink 1.2s step-end infinite;
+  scale: 1.12;
+}
+.seen .lit {
+  fill: #fff;
+}
+.losing .lit {
+  fill: #fff;
+  animation: blink 0.4s step-end infinite;
 }
 @keyframes blink {
   50% {
-    fill: #fff;
+    fill: transparent;
+    stroke: #fff;
+  }
+}
+/* Clue icons: red discs with a white glyph */
+.clues {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 0;
+  margin: 8px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+.clues li {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #8e1018;
+  border: 2px solid #3b0a10;
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(11, 6, 18, 0.6);
+  animation: clueIn 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+@keyframes clueIn {
+  from {
+    scale: 0;
   }
 }
 .hud span {
@@ -2227,6 +2265,8 @@
   .sweep,
   .blip,
   .rain,
+  .losing .lit,
+  .clues li,
   .mapRoute,
   .mapPinOn i::after,
   .busted::before,
