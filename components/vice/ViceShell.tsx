@@ -6,7 +6,6 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { ArrowUpRight } from "lucide-react";
-import { featuredWork } from "../../data/featuredWork";
 import { setSound, sfx, soundOn } from "./sound";
 import s from "../../styles/Vice.module.css";
 
@@ -166,9 +165,9 @@ export default function ViceShell({ children, page, motion }: Props) {
           aria-label="Loading"
         >
           <div className={s.loaderArt} aria-hidden="true">
-            <img src="/art/hero-portrait.webp" alt="" />
-            <img src={featuredWork[0].image} alt="" />
-            <img src={featuredWork[2].image} alt="" />
+            <img src="/art/key-drive.webp" alt="" />
+            <img src="/art/key-night.webp" alt="" />
+            <img src="/art/key-phone.webp" alt="" />
           </div>
           <div className={s.loaderBrand}>
             <p className={s.eyebrow}>A Dubai story</p>

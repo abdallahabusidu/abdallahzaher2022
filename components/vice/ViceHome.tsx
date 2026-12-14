@@ -24,6 +24,31 @@ const STACK = [
   "Postgres",
 ];
 
+// Painted key art of Abdallah, generated from his own photo
+const POSTCARDS = [
+  {
+    src: "/art/key-drive.webp",
+    alt: "Painting of Abdallah driving a white convertible along a coastal road at sunset",
+    title: "Always moving",
+    text: "From brief to shipped build without losing speed.",
+    tilt: -4,
+  },
+  {
+    src: "/art/key-phone.webp",
+    alt: "Painting of Abdallah on the phone, leaning on a palm tree at dusk",
+    title: "Always reachable",
+    text: "Clients talk to the engineer who builds the thing.",
+    tilt: 3,
+  },
+  {
+    src: "/art/key-night.webp",
+    alt: "Painting of Abdallah coding on a laptop above Dubai Marina at night",
+    title: "After dark",
+    text: "Web, mobile and AI, shipped end to end.",
+    tilt: -2,
+  },
+];
+
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
@@ -118,7 +143,19 @@ export default function ViceHome() {
         );
       });
 
-      // 4. Story rows rise in
+      // 4. Postcards are dealt onto the table
+      gsap.utils.toArray<HTMLElement>(`.${s.postcard}`).forEach((el, i) => {
+        gsap.from(el, {
+          y: 160,
+          rotate: i % 2 ? 14 : -14,
+          opacity: 0,
+          duration: 1.1,
+          ease: "back.out(1.4)",
+          scrollTrigger: { trigger: el, start: "top 90%" },
+        });
+      });
+
+      // 5. Story rows rise in
       gsap.utils.toArray<HTMLElement>(`.${s.storyRow}`).forEach((el) => {
         gsap.from(el, {
           y: 50,
@@ -203,12 +240,6 @@ export default function ViceHome() {
                 </a>
               </div>
             </div>
-            {/* Without WebGL the portrait is a plain image (guide ch. 11) */}
-            <img
-              className={s.portraitFallback}
-              src="/art/hero-portrait.webp"
-              alt="Abdallah Zaher"
-            />
           </div>
         </section>
 
@@ -268,6 +299,28 @@ export default function ViceHome() {
               </div>
             </article>
           ))}
+        </section>
+
+        <section className={s.section} aria-labelledby="postcards-title">
+          <h2 id="postcards-title" className={s.bigTitle}>
+            Postcards from Dubai
+          </h2>
+          <div className={s.postcards}>
+            {POSTCARDS.map((p, i) => (
+              <figure
+                key={p.src}
+                className={s.postcard}
+                style={{ ["--tilt" as string]: `${p.tilt}deg` }}
+              >
+                <img src={p.src} alt={p.alt} loading="lazy" />
+                <figcaption>
+                  <b>{p.title}</b>
+                  <span>{p.text}</span>
+                </figcaption>
+                <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
+              </figure>
+            ))}
+          </div>
         </section>
 
         <section id="story" className={s.section} aria-labelledby="story-title">
