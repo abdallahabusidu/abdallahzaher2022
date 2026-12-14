@@ -240,6 +240,7 @@
   left: -3%;
   bottom: -2%;
   width: 106%;
+  max-width: none;
   height: 100%;
   object-fit: cover;
   object-position: 50% 100%;
