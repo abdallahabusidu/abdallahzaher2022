@@ -71,7 +71,7 @@ vec2 cover(vec2 uv) {
 
 vec3 paint(sampler2D tex, vec2 p) {
   // water in the lower-left shimmers
-  float water = smoothstep(0.36, 0.3, p.y) * smoothstep(0.6, 0.4, p.x);
+  float water = smoothstep(0.42, 0.36, p.y) * smoothstep(0.52, 0.4, p.x);
   p.x += sin(p.y * 420.0 + uTime * 2.2) * 0.0012 * water;
   p.y += sin(p.x * 90.0 + uTime * 1.3) * 0.0008 * water;
   return texture2D(tex, p).rgb;
@@ -90,7 +90,7 @@ void main() {
   vec3 night = uMix > 0.001 ? paint(uNight, p - warp) : vec3(0.0);
 
   // the low sun breathes
-  vec2 sun = vec2(0.59, 0.6);
+  vec2 sun = vec2(0.47, 0.53);
   float sd = length((p - sun) * vec2(uImg.x / uImg.y, 1.0));
   day += vec3(1.0, 0.55, 0.25) * exp(-sd * 7.0) * (0.14 + 0.05 * sin(uTime * 0.8));
 

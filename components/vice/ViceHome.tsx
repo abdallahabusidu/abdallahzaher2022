@@ -24,6 +24,15 @@ const STACK = [
   "Postgres",
 ];
 
+// Player stats shown in the hero HUD, out of 1
+const STATS: [string, number][] = [
+  ["Frontend", 0.95],
+  ["Mobile", 0.85],
+  ["Backend", 0.8],
+  ["AI", 0.75],
+  ["Shipping", 1],
+];
+
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
@@ -218,6 +227,27 @@ export default function ViceHome() {
                 </a>
               </div>
             </div>
+
+            {/* Game HUD: minimap and player stats, cutscene subtitle */}
+            <div className={`${s.heroHud} ${s.heroFade}`} aria-hidden="true">
+              <div className={s.radar}>
+                <i className={s.sweep} />
+                <i className={s.blip} />
+                <b>▲</b>
+              </div>
+              <ul className={s.stats}>
+                {STATS.map(([label, value]) => (
+                  <li key={label}>
+                    <span>{label}</span>
+                    <i style={{ ["--v" as string]: value }} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <p className={`${s.subtitle} ${s.heroFade}`}>
+              <b>Abdallah:</b> Toss me the keys to your idea. I&apos;ll drive it
+              all the way to launch.
+            </p>
           </div>
         </section>
 
