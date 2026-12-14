@@ -896,69 +896,58 @@
   margin-bottom: 18px;
 }
 
-/* Postcards: painted key art dealt like a hand of cards */
-.postcards {
+/* Collage: slanted comic panels with black gutters */
+.collage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 340px));
-  justify-content: center;
-  gap: clamp(30px, 6vw, 110px);
-  align-items: start;
-  padding: clamp(40px, 8vh, 100px) 24px;
+  grid-template-columns: 1fr 1.25fr 1.25fr 1fr;
+  grid-template-rows: repeat(3, clamp(200px, 26vw, 360px));
+  grid-template-areas:
+    "a b b c"
+    "d b b e"
+    "f g h i";
+  gap: 10px;
+  padding: 10px;
+  background: #0b0612;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 40px 90px rgba(10, 2, 20, 0.6);
 }
-.postcard {
+.panel {
   position: relative;
   margin: 0;
-  padding: 12px 12px 0;
-  background: #fff6ef;
-  color: #1b0716;
-  transform: rotate(var(--tilt));
-  box-shadow: 0 30px 70px rgba(10, 2, 20, 0.55);
-  transition:
-    transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1),
-    box-shadow 0.5s;
+  overflow: hidden;
+  background: #0b0612;
 }
-.postcard:nth-child(2) {
-  margin-top: 90px;
-}
-.postcard:hover {
-  transform: rotate(0deg) translateY(-14px) scale(1.03);
-  box-shadow: 0 40px 90px rgba(255, 111, 97, 0.35);
-  z-index: 2;
-}
-.postcard img {
+.panel img {
   display: block;
   width: 100%;
-  aspect-ratio: 3 / 4;
+  height: 100%;
   object-fit: cover;
+  object-position: 50% 25%;
+  transition: transform 0.6s cubic-bezier(0.2, 1, 0.3, 1);
 }
-.postcard figcaption {
-  padding: 16px 6px 20px;
+.panel:hover img {
+  transform: scale(1.08);
 }
-.postcard b {
-  display: block;
-  font-family: var(--display), Impact, sans-serif;
-  font-weight: 400;
-  font-size: 34px;
-  line-height: 1;
-  text-transform: uppercase;
-  background: linear-gradient(90deg, #ff8a3d, #ff3d8b);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-.postcard span {
-  font-size: 14px;
-  line-height: 1.5;
-}
-.postcard i {
+.panel figcaption {
   position: absolute;
-  top: 22px;
-  right: 22px;
-  font-style: normal;
+  left: 14px;
+  bottom: 16px;
+  padding: 4px 10px;
+  background: #0b0612;
+  color: #fff6ef;
   font-family: var(--display), Impact, sans-serif;
-  font-size: 26px;
-  color: #fff;
-  text-shadow: 2px 2px 0 #1b0716;
+  font-size: clamp(14px, 1.3vw, 20px);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  transform: rotate(-3deg) translateY(8px);
+  opacity: 0;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.panel:hover figcaption {
+  opacity: 1;
+  transform: rotate(-3deg);
 }
 
 /* Phones: text on top, portrait below (guide ch. 11) */
@@ -1032,26 +1021,21 @@
   .stamp {
     font-size: 15px;
   }
-  .postcards {
-    grid-template-columns: repeat(auto-fit, minmax(140px, 210px));
-    gap: 16px;
-    padding: 40px 12px;
+  .collage {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 260px repeat(4, 180px);
+    grid-template-areas:
+      "b b"
+      "a c"
+      "d e"
+      "f g"
+      "h i";
+    gap: 6px;
+    padding: 6px;
   }
-  .postcard:nth-child(n) {
-    margin-top: 0;
-    padding: 6px 6px 0;
-  }
-  .postcard:nth-child(even) {
-    margin-top: 40px;
-  }
-  .postcard b {
-    font-size: 20px;
-  }
-  .postcard span {
-    font-size: 11px;
-  }
-  .postcard figcaption {
-    padding: 10px 4px 12px;
+  .panel figcaption {
+    opacity: 1;
+    transform: rotate(-3deg);
   }
   .flip .frame {
     order: 0;

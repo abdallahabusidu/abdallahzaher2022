@@ -91,26 +91,45 @@ const POSTCARDS = [
   },
 ];
 
-type Card = (typeof POSTCARDS)[number];
+// Comic-cover collage: the heist in the middle, eight scenes around it,
+// cut with slanted black gutters. [grid area, clip corners in %]
+const PANELS: [string, number, number, number, number][] = [
+  ["a", 0, 6, 4, 0],
+  ["c", 5, 0, 0, 7],
+  ["d", 0, 0, 6, 5],
+  ["e", 6, 4, 0, 0],
+  ["f", 0, 5, 0, 4],
+  ["g", 4, 0, 5, 0],
+  ["h", 0, 4, 0, 6],
+  ["i", 5, 0, 3, 0],
+];
 
-// A small hand of painted cards dealt between sections
-function Postcards({ cards, id }: { cards: Card[]; id?: string }) {
+function Collage() {
+  const [hero, ...scenes] = [
+    POSTCARDS[1],
+    ...POSTCARDS.filter((_, i) => i !== 1),
+  ];
+  const panels = [
+    { ...hero, area: "b", clip: [3, 0, 2, 4] },
+    ...scenes.map((p, i) => ({
+      ...p,
+      area: PANELS[i][0],
+      clip: PANELS[i].slice(1) as number[],
+    })),
+  ];
   return (
-    <div id={id} className={s.postcards}>
-      {cards.map((p) => (
+    <div className={s.collage}>
+      {panels.map((p) => (
         <figure
           key={p.src}
-          className={s.postcard}
-          style={{ ["--tilt" as string]: `${p.tilt}deg` }}
+          className={s.panel}
+          style={{
+            gridArea: p.area,
+            clipPath: `polygon(${p.clip[0]}% 0, 100% ${p.clip[1]}%, ${100 - p.clip[2]}% 100%, 0 ${100 - p.clip[3]}%)`,
+          }}
         >
           <img src={p.src} alt={p.alt} loading="lazy" />
-          <figcaption>
-            <b>{p.title}</b>
-            <span>{p.text}</span>
-          </figcaption>
-          <i aria-hidden="true">
-            {String(POSTCARDS.indexOf(p) + 1).padStart(2, "0")}
-          </i>
+          <figcaption>{p.title}</figcaption>
         </figure>
       ))}
     </div>
@@ -216,16 +235,14 @@ export default function ViceHome() {
         );
       });
 
-      // 4. Postcards are dealt onto the table
-      gsap.utils.toArray<HTMLElement>(`.${s.postcard}`).forEach((el, i) => {
-        gsap.from(el, {
-          y: 160,
-          rotate: i % 2 ? 14 : -14,
-          opacity: 0,
-          duration: 1.1,
-          ease: "back.out(1.4)",
-          scrollTrigger: { trigger: el, start: "top 90%" },
-        });
+      // 4. Collage panels slam in one after another
+      gsap.from(`.${s.panel}`, {
+        scale: 1.25,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: { each: 0.09, from: "center" },
+        scrollTrigger: { trigger: `.${s.collage}`, start: "top 75%" },
       });
 
       // 5. Story rows rise in
@@ -336,8 +353,6 @@ export default function ViceHome() {
           </div>
         </div>
 
-        <Postcards cards={POSTCARDS.slice(0, 2)} />
-
         <section
           id="missions"
           className={s.section}
@@ -383,12 +398,20 @@ export default function ViceHome() {
                   </div>
                 </div>
               </article>
-              {i < 3 && <Postcards cards={POSTCARDS.slice(2 + i, 3 + i)} />}
             </Fragment>
           ))}
         </section>
 
-        <Postcards cards={POSTCARDS.slice(5, 7)} id="postcards" />
+        <section
+          id="postcards"
+          className={s.section}
+          aria-labelledby="collage-title"
+        >
+          <h2 id="collage-title" className={s.bigTitle}>
+            Many faces of Zaher
+          </h2>
+          <Collage />
+        </section>
 
         <section id="story" className={s.section} aria-labelledby="story-title">
           <h2 id="story-title" className={s.bigTitle}>
@@ -432,8 +455,6 @@ export default function ViceHome() {
             </div>
           </div>
         </section>
-
-        <Postcards cards={POSTCARDS.slice(7)} />
 
         <ViceContact />
       </div>
