@@ -7,7 +7,7 @@ import { featuredWork } from "../../data/featuredWork";
 import { EXPERIENCE } from "../../data/experience";
 import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
 import { sfx } from "./sound";
-import { POSTCARDS } from "./Collage";
+import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
 
 const STACK = [
@@ -26,18 +26,6 @@ const STACK = [
 ];
 
 // Player stats shown in the hero HUD, out of 1
-// Where each painted card floats over the page: [top % of page, side, tilt]
-const SCATTER: [number, "left" | "right", number][] = [
-  [37, "right", 6],
-  [43, "left", -7],
-  [49, "right", -4],
-  [55, "left", 5],
-  [61, "right", 8],
-  [67, "left", -5],
-  [73, "right", -6],
-  [80, "left", 7],
-  [87, "right", 4],
-];
 
 const STATS: [string, number][] = [
   ["Frontend", 0.95],
@@ -176,24 +164,6 @@ export default function ViceHome() {
         );
       });
 
-      // 4. Floating cards drift against the scroll
-      gsap.utils.toArray<HTMLElement>(`.${s.sticker}`).forEach((el, i) => {
-        gsap.fromTo(
-          el,
-          { y: 80 },
-          {
-            y: -80 - (i % 3) * 40,
-            ease: "none",
-            scrollTrigger: {
-              trigger: el,
-              start: "top bottom",
-              end: "bottom top",
-              scrub: true,
-            },
-          },
-        );
-      });
-
       // 5. Story rows rise in
       gsap.utils.toArray<HTMLElement>(`.${s.storyRow}`).forEach((el) => {
         gsap.from(el, {
@@ -210,24 +180,7 @@ export default function ViceHome() {
 
   return (
     <ViceShell motion={motion}>
-      <div ref={root} className={s.homeRoot}>
-        <div className={s.scatter} aria-hidden="true">
-          {POSTCARDS.map((p, i) => (
-            <figure
-              key={p.src}
-              className={s.sticker}
-              style={{
-                top: `${SCATTER[i][0]}%`,
-                [SCATTER[i][1]]: "1.5vw",
-                transformOrigin: SCATTER[i][1],
-                ["--tilt" as string]: `${SCATTER[i][2]}deg`,
-              }}
-            >
-              <img src={p.src} alt="" loading="lazy" />
-              <figcaption>{p.title}</figcaption>
-            </figure>
-          ))}
-        </div>
+      <div ref={root}>
         <section className={s.opening} aria-labelledby="hero-title">
           <div className={s.pin}>
             <svg
@@ -396,6 +349,17 @@ export default function ViceHome() {
               </article>
             </Fragment>
           ))}
+        </section>
+
+        <section
+          id="gallery"
+          className={s.section}
+          aria-labelledby="gallery-title"
+        >
+          <h2 id="gallery-title" className={s.bigTitle}>
+            Around Dubai
+          </h2>
+          <Collage />
         </section>
 
         <section id="story" className={s.section} aria-labelledby="story-title">
