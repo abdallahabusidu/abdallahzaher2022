@@ -176,8 +176,8 @@ function KeyArt({
     u.uMix.value = page
       ? 1
       : THREE.MathUtils.clamp((scrollY - vh * 3.0) / vh, 0, 1);
-    // the boss takes over once the postcards come up
-    const cards = page ? null : document.getElementById("postcards");
+    // the boss takes over once the rap sheet comes up
+    const cards = page ? null : document.getElementById("story");
     u.uBossMix.value = cards
       ? THREE.MathUtils.clamp(
           (vh - cards.getBoundingClientRect().top) / (vh * 0.9),

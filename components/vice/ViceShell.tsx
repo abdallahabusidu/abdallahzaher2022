@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { ArrowUpRight } from "lucide-react";
 import { setSound, sfx, soundOn } from "./sound";
+import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -184,9 +185,7 @@ export default function ViceShell({ children, page, motion }: Props) {
           aria-label="Loading"
         >
           <div className={s.loaderArt} aria-hidden="true">
-            <img src="/art/key-mask.webp" alt="" />
-            <img src="/art/key-night.webp" alt="" />
-            <img src="/art/key-wink.webp" alt="" />
+            <Collage />
           </div>
           <div className={s.loaderBrand}>
             <p className={s.eyebrow}>A Dubai story</p>
