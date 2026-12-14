@@ -191,9 +191,9 @@ export default function ViceShell({ children, page, motion }: Props) {
           <div className={s.loaderBrand}>
             <p className={s.eyebrow}>A Dubai story</p>
             <p className={s.loaderName}>
-              Abdallah
+              <span>Abdallah</span>
               <br />
-              <span className={s.gradient}>Zaher</span>
+              <span>Zaher</span>
             </p>
           </div>
           <div className={s.loaderStatus}>
