@@ -1235,10 +1235,27 @@
     right: 6px;
   }
   .hero {
-    top: 13vh;
+    top: auto;
+    bottom: 140px;
     transform: none;
     max-width: none;
     right: 20px;
+  }
+  .skyWord {
+    top: 12vh;
+    width: 100%;
+    font-size: 27vw;
+    line-height: 0.92;
+    text-align: center;
+    white-space: normal;
+    translate: calc(-50% + var(--mx) * -26px) 0;
+  }
+  .skyWord .heroLine {
+    -webkit-text-stroke-width: 3px;
+  }
+  .skyline {
+    object-position: 30% 100%;
+    height: 82%;
   }
   .lede {
     margin: 14px 0 18px;
