@@ -269,6 +269,9 @@
 }
 .radar {
   position: relative;
+  padding: 0;
+  cursor: pointer;
+  transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
   width: 132px;
   aspect-ratio: 1;
   border-radius: 50%;
@@ -734,10 +737,10 @@
 /* Contact */
 .contact {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
   padding: 0 clamp(20px, 6vw, 96px) 40px;
 }
 .contact h2 {
@@ -1222,6 +1225,368 @@
 }
 
 /* Phones: text on top, portrait below (guide ch. 11) */
+/* Radio button: switches the synth station */
+.radio {
+  background: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  color: #fff;
+  font:
+    800 11px/1 var(--display),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.1em;
+  padding: 6px 7px;
+  cursor: pointer;
+}
+.radar:hover {
+  scale: 1.08;
+}
+
+/* Toast: station names and cheat codes */
+.toast {
+  position: fixed;
+  z-index: 220;
+  left: 50%;
+  top: 92px;
+  translate: -50% -20px;
+  margin: 0;
+  padding: 10px 18px;
+  background: rgba(11, 6, 18, 0.85);
+  border-left: 3px solid var(--gold);
+  color: #fff;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    translate 0.3s;
+}
+.toastOn {
+  opacity: 1;
+  translate: -50% 0;
+}
+
+/* Cheats */
+.cheatNIGHT .world {
+  filter: brightness(0.5) hue-rotate(-25deg) saturate(1.4);
+}
+.cheatBOSS .world {
+  background: url("/art/key-boss.webp") center / cover;
+}
+.cheatBOSS .world canvas {
+  opacity: 0;
+}
+.rain {
+  position: fixed;
+  inset: -20% 0 0;
+  z-index: 18;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    100deg,
+    transparent 0 12px,
+    rgba(200, 220, 255, 0.22) 12px 13px
+  );
+  background-size: 60px 180px;
+  animation: rain 0.35s linear infinite;
+}
+@keyframes rain {
+  to {
+    background-position: -30px 180px;
+  }
+}
+
+/* Busted: five wanted stars */
+.busted {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+  padding: 24px;
+  background: radial-gradient(rgba(40, 0, 10, 0.55), rgba(11, 6, 18, 0.92));
+  animation: bustedIn 0.5s ease-out;
+}
+.busted h2 {
+  margin: 0;
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(90px, 18vw, 260px);
+  line-height: 1;
+  text-transform: uppercase;
+  color: #ff3b3b;
+  -webkit-text-stroke: 4px #1b0716;
+  paint-order: stroke fill;
+  filter: drop-shadow(6px 6px 0 #0b0612);
+}
+.busted p {
+  max-width: 460px;
+  font-size: 18px;
+  line-height: 1.5;
+}
+@keyframes bustedIn {
+  from {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+/* Pause menu and map: full-screen game menus */
+.pause,
+.map {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow-y: auto;
+  padding: clamp(20px, 4vw, 56px);
+  padding-top: 130px; /* clear the nav and wanted stars */
+  background: rgba(11, 6, 18, 0.95);
+  backdrop-filter: blur(10px);
+  animation: bustedIn 0.3s ease-out;
+}
+.pauseHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pauseHead .eyebrow {
+  margin: 0;
+}
+.close {
+  background: none;
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  cursor: pointer;
+}
+.pause h2 {
+  margin: 12px 0 20px;
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(56px, 9vw, 140px);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.tabs {
+  display: flex;
+  gap: 6px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.15);
+  margin-bottom: 28px;
+}
+.tabs button {
+  background: none;
+  border: 0;
+  padding: 12px 18px;
+  color: var(--muted);
+  font:
+    400 clamp(18px, 2vw, 26px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.tabs [aria-selected="true"] {
+  color: #0b0612;
+  background: var(--accent);
+}
+.pauseBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: start;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.pauseBody img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border: 3px solid var(--accent);
+}
+.pauseBody ul {
+  padding-left: 20px;
+}
+.pauseHint {
+  margin-top: 28px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mapBoard {
+  position: relative;
+  margin-top: 20px;
+  height: min(70vh, 640px);
+  border: 4px solid #0b0612;
+  outline: 2px solid rgba(255, 246, 239, 0.5);
+}
+.mapBoard svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.mapSea {
+  fill: #2d7a8c;
+}
+.mapLand {
+  fill: #4a2a63;
+}
+.mapRoad {
+  fill: none;
+  stroke: #ffbe5c;
+  stroke-width: 0.6;
+  stroke-dasharray: 1.5 1;
+  vector-effect: non-scaling-stroke;
+}
+.mapPin {
+  position: absolute;
+  translate: -50% -100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+}
+.mapPin i {
+  display: grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  width: 40px;
+  height: 40px;
+  font:
+    400 18px/1 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+  color: #0b0612;
+  transition: scale 0.3s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.mapPin i::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50% 50% 50% 0;
+  rotate: -45deg;
+  background: var(--accent);
+  border: 3px solid #0b0612;
+}
+.mapPin:hover i,
+.mapPin:focus-visible i {
+  scale: 1.25;
+}
+.mapPin span {
+  padding: 4px 10px;
+  background: rgba(11, 6, 18, 0.85);
+  font-weight: 800;
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* Contact as an in-game phone */
+.phone {
+  width: min(340px, 100%);
+  padding: 18px 18px 22px;
+  border-radius: 38px;
+  background: #140b1f;
+  border: 10px solid #0b0612;
+  outline: 2px solid rgba(255, 246, 239, 0.35);
+  box-shadow: 0 40px 90px rgba(10, 2, 20, 0.6);
+  rotate: 4deg;
+}
+.phoneBar {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.phoneTitle {
+  margin: 18px 0 10px;
+  font:
+    400 30px/1 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+}
+.phone ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.phone li a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 6px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  text-decoration: none;
+}
+.phone li a:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.phone li i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #d63ad6, #ffbe5c);
+  font:
+    400 18px/1 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+}
+.phone li span {
+  min-width: 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.phone li b {
+  display: block;
+  font-size: 15px;
+  color: #fff;
+}
+.call {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 999px;
+  background: #2fd16b;
+  color: #0b0612;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.call span {
+  font-size: 20px;
+}
+
 @media (max-width: 800px) {
   .nav nav a:not(.navCta) {
     display: none;
@@ -1254,6 +1619,24 @@
   }
   .postcard figcaption {
     padding: 10px 4px 12px;
+  }
+  .contact {
+    grid-template-columns: 1fr;
+    align-content: center;
+  }
+  .contact .copy {
+    padding-top: 16px;
+  }
+  .phone {
+    rotate: 0deg;
+    justify-self: center;
+  }
+  .pauseBody {
+    grid-template-columns: 1fr;
+    font-size: 16px;
+  }
+  .tabs button {
+    padding: 10px 12px;
   }
   .heroHud .stats,
   .subtitle {
@@ -1358,7 +1741,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sweep,
-  .blip {
+  .blip,
+  .rain {
     animation: none;
   }
   .neonWord {

@@ -41,23 +41,69 @@ function startAmbient(c: AudioContext) {
   const padGain = c.createGain();
   padGain.gain.value = 0.009;
   padFilter.connect(padGain).connect(master);
-  // A minor 9 voicing, each note doubled and detuned for width
-  for (const f of [110, 130.81, 164.81, 196, 246.94]) {
+  // Five notes, each doubled and detuned for width; the station sets the chord
+  for (let n = 0; n < 5; n++) {
     for (const det of [-7, 7]) {
       const o = c.createOscillator();
       o.type = "sawtooth";
-      o.frequency.value = f;
       o.detune.value = det;
       o.connect(padFilter);
       o.start();
+      pad.push(o);
     }
   }
   const lfo = c.createOscillator(); // the filter breathes
-  lfo.frequency.value = 0.07;
   const lfoDepth = c.createGain();
   lfoDepth.gain.value = 500;
   lfo.connect(lfoDepth).connect(padFilter.frequency);
   lfo.start();
+  padLfo = lfo;
+  padCut = padFilter;
+  tune(c);
+}
+
+// Radio: three original stations, each a chord, filter colour and breathing rate
+export const STATIONS = [
+  {
+    name: "Sunset FM 101.2",
+    chord: [110, 130.81, 164.81, 196, 246.94],
+    cut: 900,
+    rate: 0.07,
+  },
+  {
+    name: "Neon Drive 98.4",
+    chord: [87.31, 130.81, 174.61, 220, 261.63],
+    cut: 1500,
+    rate: 0.5,
+  },
+  {
+    name: "Desert Night 89.7",
+    chord: [73.42, 110, 146.83, 174.61, 220],
+    cut: 600,
+    rate: 0.03,
+  },
+];
+let station = 0;
+const pad: OscillatorNode[] = [];
+let padLfo: OscillatorNode | undefined;
+let padCut: BiquadFilterNode | undefined;
+
+function tune(c: AudioContext) {
+  const st = STATIONS[station];
+  const t = c.currentTime;
+  pad.forEach((o, i) => o.frequency.setTargetAtTime(st.chord[i >> 1], t, 0.4));
+  padCut?.frequency.setTargetAtTime(st.cut, t, 0.4);
+  padLfo?.frequency.setTargetAtTime(st.rate, t, 0.4);
+}
+
+// Next station; returns its name
+export function nextStation() {
+  station = (station + 1) % STATIONS.length;
+  if (ctx) {
+    sweep(0.35, 6000, 800, 0.08); // a burst of tuning static
+    tune(ctx);
+  }
+  return STATIONS[station].name;
 }
 
 export async function setSound(next: boolean) {
@@ -126,6 +172,16 @@ export const sfx = {
   boom: () => {
     tone(90, 0, 1.2, "sine", 0.45, 32);
     sweep(0.6, 2000, 200, 0.1);
+  },
+  // Falling minor phrase for getting busted
+  busted: () =>
+    [392, 349.23, 311.13, 233.08].forEach((f, i) =>
+      tone(f, i * 0.16, i === 3 ? 1.2 : 0.3, "square", 0.06),
+    ),
+  // Short two-tone chime for a cheat code
+  cheat: () => {
+    tone(880, 0, 0.1, "square", 0.05);
+    tone(1760, 0.08, 0.25, "square", 0.05);
   },
   // Rising four-note fanfare for a completed mission
   passed: () =>

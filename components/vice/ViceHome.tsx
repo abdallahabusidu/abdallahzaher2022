@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowUpRight } from "lucide-react";
@@ -8,6 +8,7 @@ import { EXPERIENCE } from "../../data/experience";
 import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
 import { sfx } from "./sound";
 import { POSTCARDS } from "./Collage";
+import { CityMap, PauseMenu } from "./Overlays";
 import s from "../../styles/Vice.module.css";
 
 const STACK = [
@@ -40,6 +41,12 @@ export default function ViceHome() {
   const motion = useMotion();
   const [script, setScript] = useState("Dubai");
   const scene = useRef<HTMLDivElement>(null);
+  const [paused, setPaused] = useState<(typeof featuredWork)[number] | null>(
+    null,
+  );
+  const [mapOpen, setMapOpen] = useState(false);
+  const closePause = useCallback(() => setPaused(null), []);
+  const closeMap = useCallback(() => setMapOpen(false), []);
 
   // Mouse parallax: each layer of the skyline scene drifts by its own depth
   useEffect(() => {
@@ -282,13 +289,17 @@ export default function ViceHome() {
             </div>
 
             {/* Game HUD: minimap and player stats, cutscene subtitle */}
-            <div className={`${s.heroHud} ${s.heroFade}`} aria-hidden="true">
-              <div className={s.radar}>
-                <i className={s.sweep} />
-                <i className={s.blip} />
-                <b>▲</b>
-              </div>
-              <ul className={s.stats}>
+            <div className={`${s.heroHud} ${s.heroFade}`}>
+              <button
+                className={s.radar}
+                onClick={() => setMapOpen(true)}
+                aria-label="Open the missions map"
+              >
+                <i className={s.sweep} aria-hidden="true" />
+                <i className={s.blip} aria-hidden="true" />
+                <b aria-hidden="true">▲</b>
+              </button>
+              <ul className={s.stats} aria-hidden="true">
                 {STATS.map(([label, value]) => (
                   <li key={label}>
                     <span>{label}</span>
@@ -325,6 +336,7 @@ export default function ViceHome() {
           {featuredWork.map((w, i) => (
             <Fragment key={w.slug}>
               <article
+                id={`mission-${w.slug}`}
                 className={`${s.mission} ${i % 2 ? s.flip : ""}`}
                 style={{ ["--accent" as string]: w.color }}
               >
@@ -350,7 +362,16 @@ export default function ViceHome() {
                       <li key={f}>{f}</li>
                     ))}
                   </ul>
-                  <Link href={`/work/${w.slug}`} className={s.missionLink}>
+                  <Link
+                    href={`/work/${w.slug}`}
+                    className={s.missionLink}
+                    onClick={(e) => {
+                      // a plain click pauses the game; new-tab clicks still open the page
+                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                      e.preventDefault();
+                      setPaused(w);
+                    }}
+                  >
                     Open mission <ArrowUpRight size={16} />
                   </Link>
                   <div className={s.passed} aria-hidden="true">
@@ -434,6 +455,8 @@ export default function ViceHome() {
 
         <ViceContact />
       </div>
+      {paused && <PauseMenu work={paused} close={closePause} />}
+      {mapOpen && <CityMap close={closeMap} />}
     </ViceShell>
   );
 }

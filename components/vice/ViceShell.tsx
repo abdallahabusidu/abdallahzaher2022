@@ -6,7 +6,7 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { ArrowUpRight } from "lucide-react";
-import { setSound, sfx, soundOn } from "./sound";
+import { nextStation, setSound, sfx, soundOn } from "./sound";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
 
@@ -41,7 +41,15 @@ const TIPS = [
   "Tip: the archive holds every side quest, not just the main missions.",
   "Tip: turn the sound on for the full drive.",
   "Tip: a clear brief is the fastest car in the city.",
+  "Tip: type RAIN, NIGHT or BOSS anywhere on the site.",
 ];
+
+// Cheat codes: typed anywhere, each toggles a class on the site
+const CHEATS: Record<string, string> = {
+  RAIN: "Cheat activated: monsoon",
+  NIGHT: "Cheat activated: midnight",
+  BOSS: "Cheat activated: boss mode",
+};
 
 export function useMotion() {
   const [motion, setMotion] = useState(true);
@@ -66,6 +74,18 @@ export default function ViceShell({ children, page, motion }: Props) {
   >("loading");
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState(0);
+  const [busted, setBusted] = useState(false);
+  const [toast, setToast] = useState("");
+  const [cheats, setCheats] = useState<string[]>([]);
+
+  const cheatsRef = useRef<string[]>([]);
+
+  const say = (text: string) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2400);
+  };
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   // The homepage always opens on the loading screen; inner pages skip it
   // once the visitor has entered (sessionStorage only exists after mount)
@@ -118,6 +138,8 @@ export default function ViceShell({ children, page, motion }: Props) {
     const cy = innerHeight / 2;
     const panels = gsap.utils.toArray<HTMLElement>(`.${s.panel}`, root);
     const tl = gsap.timeline({ onComplete: () => setLoader("done") });
+    // safety net: a background tab pauses GSAP, so never leave the visitor stuck
+    setTimeout(() => setLoader("done"), 2000);
     tl.to(root.querySelectorAll(`.${s.loaderBrand}, .${s.loaderStatus}`), {
       autoAlpha: 0,
       y: 40,
@@ -184,11 +206,41 @@ export default function ViceShell({ children, page, motion }: Props) {
   useEffect(() => {
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      setStars(max > 0 ? Math.round((scrollY / max) * 5) : 0);
+      const level = max > 0 ? Math.round((scrollY / max) * 5) : 0;
+      setStars(level);
+      // five stars: busted, once per visit
+      if (level === 5 && !page && !sessionStorage.getItem("vice-busted")) {
+        sessionStorage.setItem("vice-busted", "1");
+        setBusted(true);
+        sfx.busted();
+      }
     };
     update();
     addEventListener("scroll", update, { passive: true });
     return () => removeEventListener("scroll", update);
+  }, [page]);
+
+  // Cheat codes: the last few letters typed outside a form field
+  useEffect(() => {
+    let typed = "";
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as Element).closest?.("input, textarea, [contenteditable]"))
+        return;
+      if (e.key === "Escape") setBusted(false);
+      if (!/^[a-z]$/i.test(e.key)) return;
+      typed = (typed + e.key.toUpperCase()).slice(-5);
+      const code = Object.keys(CHEATS).find((c) => typed.endsWith(c));
+      if (!code) return;
+      typed = "";
+      sfx.cheat();
+      const on = cheatsRef.current;
+      const active = !on.includes(code);
+      cheatsRef.current = active ? [...on, code] : on.filter((c) => c !== code);
+      setCheats(cheatsRef.current);
+      say(active ? CHEATS[code] : `Cheat off: ${code.toLowerCase()}`);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
   }, []);
 
   // Momentum scrolling (guide ch. 5), driven by GSAP's ticker so ScrollTrigger stays in sync
@@ -210,9 +262,18 @@ export default function ViceShell({ children, page, motion }: Props) {
     setSoundState(!sound);
   };
 
+  // Radio: switching stations also turns the sound on
+  const changeStation = async () => {
+    if (!sound) {
+      await setSound(true);
+      setSoundState(true);
+    }
+    say(`📻 ${nextStation()}`);
+  };
+
   return (
     <div
-      className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""}`}
+      className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""} ${cheats.map((c) => s[`cheat${c}`]).join(" ")}`}
     >
       <div className={s.world} aria-hidden="true">
         <ViceScene motion={motion} page={page} onReady={() => setReady(true)} />
@@ -321,6 +382,13 @@ export default function ViceShell({ children, page, motion }: Props) {
               <i />
             </span>
           </button>
+          <button
+            className={s.radio}
+            onClick={changeStation}
+            aria-label="Change radio station"
+          >
+            FM
+          </button>
           <a className={s.navCta} href={`mailto:${EMAIL}`}>
             Let’s talk
           </a>
@@ -338,27 +406,93 @@ export default function ViceShell({ children, page, motion }: Props) {
         <span>Wanted by your next team</span>
       </div>
 
+      {cheats.includes("RAIN") && <div className={s.rain} aria-hidden="true" />}
+
+      <p className={`${s.toast} ${toast ? s.toastOn : ""}`} role="status">
+        {toast}
+      </p>
+
+      {busted && (
+        <div
+          className={s.busted}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="busted-title"
+        >
+          <h2 id="busted-title">Busted</h2>
+          <p>
+            Five stars. You scrolled through every mission, so you&apos;re
+            clearly interested. Time to talk.
+          </p>
+          <div className={s.actions}>
+            <a className={s.primary} href={`mailto:${EMAIL}`} autoFocus>
+              Let&apos;s talk <ArrowUpRight size={16} />
+            </a>
+            <button className={s.secondary} onClick={() => setBusted(false)}>
+              Keep looking
+            </button>
+          </div>
+        </div>
+      )}
+
       <main>{children}</main>
     </div>
   );
 }
 
+const CONTACTS = [
+  { name: "Email", detail: EMAIL, href: `mailto:${EMAIL}` },
+  {
+    name: "GitHub",
+    detail: "abdallahabusidu",
+    href: "https://github.com/abdallahabusidu",
+  },
+  {
+    name: "LinkedIn",
+    detail: "in/abdallahabusidu",
+    href: "https://linkedin.com/in/abdallahabusidu",
+  },
+  {
+    name: "YouTube",
+    detail: "@CodewithPosidoon",
+    href: "https://www.youtube.com/@CodewithPosidoon",
+  },
+];
+
+// Contact as an in-game phone: the contact list, then the call button
 export function ViceContact() {
   return (
     <section className={s.contact} aria-labelledby="contact-title">
-      <p className={s.eyebrow}>Next chapter</p>
-      <h2 id="contact-title">
-        Let’s build <span className={s.gradient}>something loud.</span>
-      </h2>
-      <a className={s.primary} href={`mailto:${EMAIL}`}>
-        {EMAIL} <ArrowUpRight size={18} />
-      </a>
-      <div className={s.socials}>
-        <a href="https://github.com/abdallahabusidu">GitHub</a>
-        <a href="https://linkedin.com/in/abdallahabusidu">LinkedIn</a>
-        <a href="https://www.youtube.com/@CodewithPosidoon">YouTube</a>
+      <div>
+        <p className={s.eyebrow}>Next chapter</p>
+        <h2 id="contact-title">
+          Let’s build <span className={s.gradient}>something loud.</span>
+        </h2>
+        <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
       </div>
-      <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
+      <div className={s.phone}>
+        <div className={s.phoneBar} aria-hidden="true">
+          <span>21:00</span>
+          <span>DXB 5G ▮▮▮</span>
+        </div>
+        <p className={s.phoneTitle}>Contacts</p>
+        <ul>
+          {CONTACTS.map((c) => (
+            <li key={c.name}>
+              <a href={c.href}>
+                <i aria-hidden="true">{c.name[0]}</i>
+                <span>
+                  <b>{c.name}</b>
+                  {c.detail}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a className={s.call} href={`mailto:${EMAIL}`}>
+          <span aria-hidden="true">✆</span> Call Abdallah
+        </a>
+      </div>
     </section>
   );
 }
