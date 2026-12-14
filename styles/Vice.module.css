@@ -129,8 +129,7 @@
   position: absolute;
   z-index: 2;
   left: clamp(20px, 6vw, 96px);
-  top: 50%;
-  transform: translateY(-50%);
+  bottom: clamp(170px, 24vh, 240px);
   max-width: min(640px, 52vw);
   text-shadow: 0 2px 30px rgba(40, 5, 40, 0.45);
 }
@@ -168,6 +167,92 @@
   padding: 4px 10px 8px 4px;
   margin: -4px -10px -8px -4px;
 }
+/* Skyline scene: sky, headline, towers in front, each on its own depth */
+.skyScene {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  visibility: hidden;
+  --mx: 0;
+  --my: 0;
+}
+.skyBack {
+  position: absolute;
+  inset: -4%;
+  background: linear-gradient(
+    180deg,
+    #3a1f7a 0%,
+    #8e2fb0 30%,
+    #ff5f8f 58%,
+    #ffb35c 80%,
+    #ffd88a 100%
+  );
+  translate: calc(var(--mx) * -10px) calc(var(--my) * -6px);
+}
+.skySun {
+  position: absolute;
+  left: 58%;
+  top: 46%;
+  width: 22vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background:
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 62%,
+        rgba(255, 95, 143, 0.9) 62% 66%
+      )
+      0 0 / 100% 2.2vw,
+    linear-gradient(180deg, #fff2a8, #ffb35c 60%, #ff5f8f);
+  box-shadow: 0 0 120px 40px rgba(255, 179, 92, 0.45);
+}
+.skyWord {
+  position: absolute;
+  left: 50%;
+  top: 15vh;
+  margin: 0;
+  translate: calc(-50% + var(--mx) * -26px) calc(var(--my) * -14px);
+  white-space: nowrap;
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  font-size: clamp(90px, 17vw, 330px);
+  line-height: 1;
+  text-transform: uppercase;
+  filter: drop-shadow(6px 6px 0 #0b0612);
+}
+.skyWord .heroLine {
+  background:
+    url("/art/palms.svg") 0 0 / 1.3em 1.6em repeat-x,
+    linear-gradient(180deg, #4a54e1 8%, #d63ad6 45%, #ff6fa0 72%, #ffbe5c 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 5px #5b1a8c;
+  paint-order: stroke fill;
+}
+.skyline {
+  position: absolute;
+  left: -3%;
+  bottom: -2%;
+  width: 106%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 100%;
+  translate: calc(var(--mx) * -44px) calc(var(--my) * -18px);
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 -10px 30px rgba(58, 31, 122, 0.35));
+}
+.skyScene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(0deg, rgba(11, 6, 18, 0.85), transparent 45%),
+    linear-gradient(90deg, rgba(11, 6, 18, 0.7), transparent 42%);
+}
+
 /* Hero HUD: minimap radar + player stats, and a cutscene subtitle */
 .heroHud {
   position: absolute;

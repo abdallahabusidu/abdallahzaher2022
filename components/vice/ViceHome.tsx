@@ -51,6 +51,24 @@ export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
   const [script, setScript] = useState("Dubai");
+  const scene = useRef<HTMLDivElement>(null);
+
+  // Mouse parallax: each layer of the skyline scene drifts by its own depth
+  useEffect(() => {
+    if (!motion) return;
+    const move = (e: PointerEvent) => {
+      scene.current?.style.setProperty(
+        "--mx",
+        `${e.clientX / innerWidth - 0.5}`,
+      );
+      scene.current?.style.setProperty(
+        "--my",
+        `${e.clientY / innerHeight - 0.5}`,
+      );
+    };
+    addEventListener("pointermove", move, { passive: true });
+    return () => removeEventListener("pointermove", move);
+  }, [motion]);
 
   useEffect(() => {
     if (!motion || !root.current) return;
@@ -85,9 +103,21 @@ export default function ViceHome() {
         )
         .to(`.${s.mask}`, { opacity: 0, duration: 0.3 }, 0.55)
         .fromTo(
+          `.${s.skyScene}`,
+          { autoAlpha: 0 },
+          { autoAlpha: 1, duration: 0.15 },
+          0.5,
+        )
+        .fromTo(
+          `.${s.skyline}`,
+          { yPercent: 8, scale: 1.08 },
+          { yPercent: 0, scale: 1, duration: 0.5 },
+          0.5,
+        )
+        .fromTo(
           `.${s.heroLine}`,
-          { yPercent: 110 },
-          { yPercent: 0, stagger: 0.08, duration: 0.4 },
+          { yPercent: 160 },
+          { yPercent: 0, stagger: 0.08, duration: 0.45, ease: "power2.out" },
           0.45,
         )
         .fromTo(
@@ -251,18 +281,27 @@ export default function ViceHome() {
               Scroll to enter
             </p>
 
+            {/* Layered skyline: sky, then the headline, then the towers in
+                front, so the words rise from behind Burj Khalifa and Burj Al Arab */}
+            <div className={s.skyScene} ref={scene}>
+              <div className={s.skyBack} aria-hidden="true">
+                <i className={s.skySun} />
+              </div>
+              <h1 id="hero-title" className={s.skyWord}>
+                <span className={s.heroLine}>Built</span>{" "}
+                <span className={s.heroLine}>to ship</span>
+              </h1>
+              <img
+                className={s.skyline}
+                src="/art/skyline.webp"
+                alt="Painted Dubai skyline with Burj Khalifa and Burj Al Arab"
+              />
+            </div>
+
             <div className={s.hero}>
               <p className={`${s.eyebrow} ${s.heroFade}`}>
-                Dubai · Creative full-stack engineer
+                Abdallah Zaher · Creative full-stack engineer · Dubai
               </p>
-              <h1 id="hero-title" className={s.heroTitle}>
-                <span className={s.lineMask}>
-                  <span className={s.heroLine}>Abdallah</span>
-                </span>
-                <span className={s.lineMask}>
-                  <span className={`${s.heroLine} ${s.gradient}`}>Zaher</span>
-                </span>
-              </h1>
               <p className={`${s.lede} ${s.heroFade}`}>
                 I build web, mobile and AI products end to end, and I make them
                 feel like something worth opening.
@@ -294,8 +333,8 @@ export default function ViceHome() {
               </ul>
             </div>
             <p className={`${s.subtitle} ${s.heroFade}`}>
-              <b>Abdallah:</b> Toss me the keys to your idea. I&apos;ll drive it
-              all the way to launch.
+              <b>Abdallah:</b> Bring me the big idea. I&apos;ll build it and
+              ship it.
             </p>
           </div>
         </section>
