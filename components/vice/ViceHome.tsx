@@ -1,29 +1,14 @@
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Anton } from "next/font/google";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import Lenis from "lenis";
 import { ArrowUpRight } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { EXPERIENCE } from "../../data/experience";
+import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
+import { sfx } from "./sound";
 import s from "../../styles/Vice.module.css";
 
-gsap.registerPlugin(ScrollTrigger);
-
-const display = Anton({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--display",
-});
-
-// WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
-const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
-
-const EMAIL = "abdallahabusidu@gmail.com";
-// The header logo's path: it becomes the keyhole the page opens through
-const LOGO = "M2 31 22 4l19 27M12 21h20M32 5h28L38 30h25";
 const STACK = [
   "React",
   "Next.js",
@@ -41,35 +26,16 @@ const STACK = [
 
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
-  const [motion, setMotion] = useState(true);
-  const [ready, setReady] = useState(false);
-
-  useEffect(() => {
-    const query = matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMotion(!query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
-  // Momentum scrolling (guide ch. 5), driven by GSAP's ticker so ScrollTrigger stays in sync
-  useEffect(() => {
-    if (!motion) return;
-    const lenis = new Lenis({ lerp: 0.09, anchors: true });
-    lenis.on("scroll", ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
-    return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
-    };
-  }, [motion]);
+  const motion = useMotion();
 
   useEffect(() => {
     if (!motion || !root.current) return;
     const ctx = gsap.context(() => {
-      // 1. Opening shot: the AZ keyhole zooms until the sunset fills the screen
+      // 1. Opening shot: the camera flies into the left stem of the H in ZAHER
+      // (495 480 is the centre of that stem in viewBox units, measured in the
+      // browser). Chrome drops SVG masks scaled past ~40x, so stop at 30x and
+      // dissolve the mask while the stem fills most of the screen.
+      let whooshed = false;
       gsap
         .timeline({
           scrollTrigger: {
@@ -77,19 +43,19 @@ export default function ViceHome() {
             start: "top top",
             end: "+=80%",
             scrub: 1,
+            onUpdate: (self) => {
+              if (self.progress > 0.03 && !whooshed) sfx.whoosh();
+              whooshed = self.progress > 0.01;
+            },
           },
         })
         .to(
           `.${s.keyhole}`,
-          { scale: 36, svgOrigin: "500 500", ease: "power2.in" },
+          { scale: 30, svgOrigin: "495 480", ease: "power2.in" },
           0,
         )
-        .to(
-          `.${s.keyholeGlow}`,
-          { scale: 36, svgOrigin: "500 500", opacity: 0, ease: "power2.in" },
-          0,
-        )
-        .to(`.${s.mask}`, { opacity: 0, duration: 0.25 }, 0.75)
+        .to(`.${s.introSmall}`, { opacity: 0, duration: 0.15 }, 0)
+        .to(`.${s.mask}`, { opacity: 0, duration: 0.3 }, 0.55)
         .fromTo(
           `.${s.heroLine}`,
           { yPercent: 110 },
@@ -104,7 +70,7 @@ export default function ViceHome() {
         )
         .to(`.${s.scrollCue}`, { opacity: 0, duration: 0.1 }, 0);
 
-      // 2. Mission frames wipe open like trailer shots
+      // 2. Mission frames wipe open like trailer shots, then the mission is passed
       gsap.utils.toArray<HTMLElement>(`.${s.mission}`).forEach((el) => {
         gsap
           .timeline({
@@ -128,6 +94,15 @@ export default function ViceHome() {
             { x: 0, opacity: 1 },
             0.2,
           );
+        ScrollTrigger.create({
+          trigger: el,
+          start: "top 30%",
+          once: true,
+          onEnter: () => {
+            el.classList.add(s.isPassed);
+            sfx.passed();
+          },
+        });
       });
 
       // 3. Big section titles drift across as you pass
@@ -158,31 +133,8 @@ export default function ViceHome() {
   }, [motion]);
 
   return (
-    <div
-      ref={root}
-      className={`${s.site} ${display.variable} ${ready ? s.ready : ""}`}
-    >
-      <div className={s.world} aria-hidden="true">
-        <ViceScene motion={motion} onReady={() => setReady(true)} />
-      </div>
-
-      <header className={s.nav}>
-        <Link href="/" className={s.brand} aria-label="Abdallah Zaher home">
-          <svg viewBox="0 0 66 36" aria-hidden="true">
-            <path d={LOGO} fill="none" stroke="currentColor" strokeWidth="4" />
-          </svg>
-        </Link>
-        <nav aria-label="Main navigation">
-          <a href="#missions">Missions</a>
-          <a href="#story">Story</a>
-          <Link href="/projects">Archive</Link>
-          <a className={s.navCta} href={`mailto:${EMAIL}`}>
-            Let’s talk
-          </a>
-        </nav>
-      </header>
-
-      <main>
+    <ViceShell motion={motion}>
+      <div ref={root}>
         <section className={s.opening} aria-labelledby="hero-title">
           <div className={s.pin}>
             <svg
@@ -201,15 +153,9 @@ export default function ViceHome() {
                     fill="#fff"
                   />
                   <g className={s.keyhole}>
-                    <path
-                      d={LOGO}
-                      transform="translate(236 356) scale(8)"
-                      fill="none"
-                      stroke="#000"
-                      strokeWidth="5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+                    <text x="520" y="606" className={s.introWord}>
+                      ZAHER
+                    </text>
                   </g>
                 </mask>
               </defs>
@@ -221,17 +167,12 @@ export default function ViceHome() {
                 fill="#0b0612"
                 mask="url(#keyhole)"
               />
-              <g className={s.keyholeGlow}>
-                <path
-                  d={LOGO}
-                  transform="translate(236 356) scale(8)"
-                  fill="none"
-                  stroke="#ff7a6b"
-                  strokeWidth="0.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </g>
+              <text x="500" y="340" className={s.introSmall}>
+                Abdallah
+              </text>
+              <text x="500" y="690" className={s.introSmall}>
+                Creative full-stack engineer · Dubai
+              </text>
             </svg>
             <p className={s.scrollCue} aria-hidden="true">
               Scroll to enter
@@ -306,7 +247,9 @@ export default function ViceHome() {
                 </span>
               </Link>
               <div className={s.missionCopy}>
-                <p className={s.eyebrow}>{w.category}</p>
+                <p className={s.eyebrow}>
+                  Mission {String(i + 1).padStart(2, "0")} · {w.category}
+                </p>
                 <h3>{w.title}</h3>
                 <p className={s.summary}>{w.summary}</p>
                 <p className={s.detail}>{w.detail}</p>
@@ -318,6 +261,10 @@ export default function ViceHome() {
                 <Link href={`/work/${w.slug}`} className={s.missionLink}>
                   Open mission <ArrowUpRight size={16} />
                 </Link>
+                <div className={s.passed} aria-hidden="true">
+                  <b>Mission passed</b>
+                  <span>Shipped to real users</span>
+                </div>
               </div>
             </article>
           ))}
@@ -339,22 +286,8 @@ export default function ViceHome() {
           </ol>
         </section>
 
-        <section className={s.contact} aria-labelledby="contact-title">
-          <p className={s.eyebrow}>Next chapter</p>
-          <h2 id="contact-title">
-            Let’s build <span className={s.gradient}>something loud.</span>
-          </h2>
-          <a className={s.primary} href={`mailto:${EMAIL}`}>
-            {EMAIL} <ArrowUpRight size={18} />
-          </a>
-          <div className={s.socials}>
-            <a href="https://github.com/abdallahabusidu">GitHub</a>
-            <a href="https://linkedin.com/in/abdallahabusidu">LinkedIn</a>
-            <a href="https://www.youtube.com/@CodewithPosidoon">YouTube</a>
-          </div>
-          <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
-        </section>
-      </main>
-    </div>
+        <ViceContact />
+      </div>
+    </ViceShell>
   );
 }

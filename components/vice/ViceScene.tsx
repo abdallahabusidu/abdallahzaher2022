@@ -3,8 +3,8 @@ import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 
 // One fixed full-screen canvas behind the whole page (guide ch. 5D):
-// a GLSL sunset that turns to neon night as you scroll, and your portrait
-// rendered as poster art by a second shader.
+// a GLSL sunset over a palm-lined coast that dissolves into a neon night
+// drive as you scroll, and your portrait rendered as poster art.
 
 let webgl: boolean | undefined; // probe once: every probe costs a GL context
 export function hasWebGL() {
@@ -15,9 +15,10 @@ export function hasWebGL() {
   }
 }
 
-type Props = { motion: boolean; onReady: () => void };
+// page: inner pages skip the sunset and portrait and sit on the night drive
+type Props = { motion: boolean; onReady: () => void; page?: boolean };
 
-export default function ViceScene({ motion, onReady }: Props) {
+export default function ViceScene({ motion, onReady, page }: Props) {
   if (!hasWebGL()) return null; // the CSS sunset + <img> portrait stay as fallback
   return (
     <Canvas
@@ -32,15 +33,15 @@ export default function ViceScene({ motion, onReady }: Props) {
       }}
       onCreated={onReady}
     >
-      <Sky motion={motion} />
-      <Portrait motion={motion} />
+      <Sky motion={motion} page={!!page} />
+      {!page && <Portrait motion={motion} />}
     </Canvas>
   );
 }
 
 // Shared inputs: scroll progress through the page and an eased pointer
-const input = { scroll: 0, hero: 0, mouse: new THREE.Vector2() };
-function useInput(motion: boolean) {
+const input = { scroll: 0, hero: 0, scene: 0, mouse: new THREE.Vector2() };
+function useInput(motion: boolean, page: boolean) {
   const target = useRef(new THREE.Vector2());
   useEffect(() => {
     const move = (e: PointerEvent) =>
@@ -60,6 +61,14 @@ function useInput(motion: boolean) {
       0,
       1,
     );
+    // sunset coast -> night drive, as the missions come up
+    input.scene = page
+      ? 1
+      : THREE.MathUtils.clamp(
+          (scrollY - innerHeight * 1.75) / innerHeight,
+          0,
+          1,
+        );
     const dt = Math.min(delta, 0.1);
     if (motion) {
       input.mouse.x = THREE.MathUtils.damp(
@@ -85,7 +94,7 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
 
 const skyFrag = /* glsl */ `
 precision highp float;
-uniform float uTime, uScroll, uAspect;
+uniform float uTime, uScroll, uAspect, uScene;
 uniform vec2 uMouse;
 varying vec2 vUv;
 
@@ -155,10 +164,85 @@ vec3 sky(vec2 uv, float night, bool reflection) {
   return col;
 }
 
+// A palm silhouette: a leaning trunk and drooping fronds. p and base in aspect space.
+float palm(vec2 p, vec2 base, float h, float lean, float sway) {
+  float y = (p.y - base.y) / h;
+  if (y < -0.05 || y > 1.45 || abs(p.x - base.x) > h * 0.9) return 0.0;
+  float tx = base.x + lean * y * y * h;
+  float tw = h * (0.022 - y * 0.008);
+  float m = (1.0 - smoothstep(tw * 0.7, tw, abs(p.x - tx))) * step(0.0, y) * step(y, 1.0);
+  vec2 top = vec2(base.x + lean * h, base.y + h);
+  for (int i = 0; i < 8; i++) {
+    float a = float(i) / 8.0 * 6.2832 + sway + 0.3;
+    vec2 dir = vec2(cos(a) * 1.25, sin(a) * 0.55 + 0.25);
+    vec2 d = p - top;
+    float t = clamp(dot(d, dir) / dot(dir, dir) / (0.42 * h), 0.0, 1.0);
+    vec2 c = top + dir * t * 0.42 * h - vec2(0.0, t * t * 0.3 * h);
+    float w = h * (0.045 * sin(t * 3.1416) + 0.004);
+    m = max(m, 1.0 - smoothstep(w * 0.55, w, length(p - c)));
+  }
+  return m;
+}
+
+// Scene two: driving a palm-lined coastal highway at night
+vec3 highway(vec2 uv) {
+  const float H = 0.42;
+  vec2 p = vec2((uv.x - 0.5) * uAspect, uv.y);
+  float t = clamp((uv.y - H) / (1.0 - H), 0.0, 1.0);
+  vec3 col = mix(vec3(0.85, 0.16, 0.45), vec3(0.20, 0.03, 0.30), smoothstep(0.0, 0.35, t));
+  col = mix(col, vec3(0.02, 0.01, 0.06), smoothstep(0.3, 1.0, t));
+  // neon sun on the horizon, sliced
+  vec2 sun = vec2(0.0, H + 0.13);
+  float d = length(p - sun);
+  float band = step(0.35 * smoothstep(sun.y + 0.04, H, uv.y), fract(uv.y * 38.0 + uTime * 0.2));
+  vec3 sunCol = mix(vec3(1.0, 0.25, 0.55), vec3(1.0, 0.85, 0.35), smoothstep(H, H + 0.25, uv.y));
+  col += sunCol * exp(-d * 4.0) * 0.35;
+  if (uv.y > H) col = mix(col, sunCol, smoothstep(0.2, 0.195, d) * band);
+  vec2 g = floor(uv * vec2(240.0 * uAspect, 240.0));
+  col += step(0.997, hash2(g)) * t * 0.8;
+  // distant hills
+  float hill = H + 0.03 + fbm(vec2(p.x * 3.0, 1.0)) * 0.06;
+  if (uv.y > H && uv.y < hill) col = vec3(0.09, 0.02, 0.14);
+
+  if (uv.y < H) {
+    float z = 0.12 / (H - uv.y);                 // depth along the road
+    float x = p.x * z * 2.2;                     // world x on the ground
+    float zt = z + uTime * 2.4;                  // we are driving forward
+    float fog = exp(-z * 0.05);
+    vec3 ground = vec3(0.05, 0.01, 0.09);
+    vec2 grid = abs(fract(vec2(x * 0.5, zt * 0.5)) - 0.5);
+    float gl = 1.0 - smoothstep(0.0, 0.03 * z * 0.4 + 0.01, min(grid.x, grid.y));
+    ground += vec3(0.9, 0.15, 0.75) * gl * 0.45;
+    if (abs(x) < 1.6) {
+      ground = vec3(0.07, 0.04, 0.10);
+      float dash = step(0.5, fract(zt * 0.25)) * (1.0 - smoothstep(0.03, 0.05, abs(x)));
+      float edge = 1.0 - smoothstep(0.03, 0.07, abs(abs(x) - 1.5));
+      ground += vec3(1.0, 0.8, 0.4) * dash + vec3(0.2, 0.9, 1.0) * edge;
+    }
+    col = mix(col, ground, fog);
+  }
+  // palms rush past on both sides
+  for (int i = 0; i < 6; i++) {
+    float k = fract(float(i) / 6.0 + uTime * 0.09);
+    float z = mix(14.0, 0.7, k * k);
+    float h = 0.55 / z;
+    for (int s = -1; s <= 1; s += 2) {
+      vec2 base = vec2(float(s) * (0.25 + 0.95 / z) * uAspect * 0.6, H - 0.12 / z);
+      float m = palm(p, base, h * 2.2, float(s) * 0.12, float(i) * 1.7);
+      col = mix(col, vec3(0.03, 0.0, 0.05), m * smoothstep(14.0, 9.0, z));
+    }
+  }
+  return col;
+}
+
 void main() {
   vec2 uv = vUv;
-  float night = smoothstep(0.05, 0.85, uScroll);
+  vec2 ap = vec2((uv.x - 0.5) * uAspect, uv.y);
+  float night = uScene * 0.8;
   vec3 col;
+  if (uScene > 0.999) {
+    col = highway(uv);
+  } else {
   if (uv.y >= HORIZON) {
     col = sky(uv, night, false);
   } else {
@@ -172,6 +256,18 @@ void main() {
     col += path * glint * mix(vec3(1.0, 0.8, 0.5), vec3(1.0, 0.35, 0.65), night) * 1.2;
     col = mix(col, vec3(0.05, 0.02, 0.1), depth * 0.55);
   }
+  // palms framing the coast
+  float sway = sin(uTime * 0.6) * 0.05;
+  float pm = palm(ap, vec2(-0.5 * uAspect + 0.06, -0.02), 0.62, 0.14, sway);
+  pm = max(pm, palm(ap, vec2(-0.5 * uAspect + 0.2, -0.05), 0.45, -0.1, sway + 1.0));
+  pm = max(pm, palm(ap, vec2(0.5 * uAspect - 0.05, -0.03), 0.55, -0.16, sway + 2.0));
+  col = mix(col, mix(vec3(0.12, 0.03, 0.14), vec3(0.02, 0.0, 0.04), night), pm);
+  if (uScene > 0.001) {
+    // the coast dissolves into the night drive in ragged patches
+    float n = fbm(uv * vec2(uAspect, 1.0) * 5.0);
+    col = mix(col, highway(uv), smoothstep(n - 0.08, n + 0.08, uScene * 1.25 - 0.1));
+  }
+  }
   // Film grain and vignette
   col += (hash2(uv * 900.0 + fract(uTime) * 50.0) - 0.5) * 0.045;
   vec2 v = uv - 0.5;
@@ -180,14 +276,15 @@ void main() {
 }
 `;
 
-function Sky({ motion }: { motion: boolean }) {
-  useInput(motion);
+function Sky({ motion, page }: { motion: boolean; page: boolean }) {
+  useInput(motion, page);
   const size = useThree((s) => s.size);
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
       uScroll: { value: 0 },
       uAspect: { value: 1 },
+      uScene: { value: 0 },
       uMouse: { value: input.mouse },
     }),
     [],
@@ -197,6 +294,7 @@ function Sky({ motion }: { motion: boolean }) {
     const u = mat.current.uniforms;
     u.uTime.value = motion ? clock.elapsedTime : 12;
     u.uScroll.value = input.scroll;
+    u.uScene.value = input.scene;
     u.uAspect.value = size.width / size.height;
   });
   return (
@@ -310,7 +408,7 @@ function Portrait({ motion }: { motion: boolean }) {
     mesh.current.visible = out < 0.99;
     const u = mat.current.uniforms;
     u.uOut.value = out;
-    u.uNight.value = THREE.MathUtils.smoothstep(input.scroll, 0.05, 0.85);
+    u.uNight.value = input.scene * 0.8;
   });
   return (
     <mesh ref={mesh}>

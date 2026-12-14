@@ -420,10 +420,331 @@
   color: var(--muted);
 }
 
+/* Intro wordmark: the letters are holes in the night */
+.introWord {
+  font-family: var(--display), Impact, sans-serif;
+  font-size: 300px;
+  text-anchor: middle;
+  fill: #000;
+  letter-spacing: 4px;
+}
+.introSmall {
+  font-family: var(--display), Impact, sans-serif;
+  font-size: 34px;
+  letter-spacing: 14px;
+  text-transform: uppercase;
+  text-anchor: middle;
+  fill: var(--gold);
+}
+.introSmall + .introSmall {
+  font-family: Inter, Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 7px;
+  fill: var(--muted);
+}
+
+/* Loading screen: painted panels, a tip, a progress bar, then a choice */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: #0b0612;
+  overflow: hidden;
+}
+.loaderArt {
+  position: absolute;
+  inset: -10%;
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1fr;
+  gap: 18px;
+  transform: rotate(-6deg);
+  animation: kenburns 14s ease-in-out infinite alternate;
+}
+.loaderArt img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 6px solid #0b0612;
+  filter: saturate(1.6) contrast(1.25) sepia(0.25) hue-rotate(-12deg);
+}
+.loaderArt img:first-child {
+  object-fit: contain;
+  background: linear-gradient(180deg, #f2546d, #ffb35c);
+}
+.loaderArt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+        circle at 1px 1px,
+        rgba(11, 6, 18, 0.45) 1px,
+        transparent 1.6px
+      )
+      0 0 / 5px 5px,
+    linear-gradient(0deg, #0b0612 8%, transparent 55%);
+}
+@keyframes kenburns {
+  to {
+    transform: rotate(-4deg) scale(1.08) translateX(-2%);
+  }
+}
+.loaderBrand {
+  position: absolute;
+  left: clamp(20px, 5vw, 72px);
+  bottom: clamp(24px, 6vh, 64px);
+}
+.loaderName {
+  font-family: var(--display), Impact, sans-serif;
+  font-size: clamp(64px, 10vw, 160px);
+  line-height: 0.86;
+  text-transform: uppercase;
+  margin: 0;
+  text-shadow: 6px 6px 0 #0b0612;
+}
+.loaderStatus {
+  position: absolute;
+  right: clamp(20px, 5vw, 72px);
+  bottom: clamp(24px, 6vh, 64px);
+  width: min(420px, 90vw);
+  text-align: right;
+}
+.loaderTip {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #fff;
+  background: rgba(11, 6, 18, 0.75);
+  padding: 12px 16px;
+  border-left: 3px solid var(--gold);
+  text-align: left;
+  margin: 0 0 18px;
+}
+.loaderBar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-weight: 800;
+}
+.track {
+  flex: 1;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.15);
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--coral));
+  transition: width 0.2s linear;
+}
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.2);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.loaderStatus .actions {
+  justify-content: flex-end;
+}
+.loaderStatus button {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.loaderStatus .secondary {
+  background: rgba(11, 6, 18, 0.5);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+}
+
+/* Sound toggle: equalizer bars that dance when sound is on */
+.soundToggle {
+  background: none;
+  border: 0;
+  padding: 6px;
+  cursor: pointer;
+}
+.soundToggle span {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 16px;
+}
+.soundToggle i {
+  width: 3px;
+  height: 4px;
+  background: #fff;
+}
+.eqOn i {
+  animation: eq 0.9s ease-in-out infinite alternate;
+}
+.eqOn i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eqOn i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.eqOn i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+@keyframes eq {
+  to {
+    height: 16px;
+  }
+}
+
+/* HUD: wanted stars climb as you scroll */
+.hud {
+  position: fixed;
+  z-index: 19;
+  top: 84px;
+  right: clamp(20px, 4vw, 56px);
+  text-align: right;
+  pointer-events: none;
+}
+.stars {
+  display: flex;
+  gap: 4px;
+  justify-content: flex-end;
+}
+.stars svg {
+  width: 22px;
+  fill: rgba(11, 6, 18, 0.45);
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 1.5;
+  transition:
+    fill 0.3s,
+    transform 0.3s;
+}
+.stars .lit {
+  fill: var(--gold);
+  stroke: #1b0716;
+  transform: scale(1.15);
+  animation: blink 1.2s step-end infinite;
+}
+@keyframes blink {
+  50% {
+    fill: #fff;
+  }
+}
+.hud span {
+  display: block;
+  margin-top: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 1px 6px #0b0612;
+}
+
+/* Mission passed stamp */
+.missionCopy {
+  position: relative;
+}
+.passed {
+  position: absolute;
+  top: -26px;
+  right: -14px;
+  transform: rotate(6deg) scale(1.6);
+  opacity: 0;
+  text-align: center;
+  padding: 10px 18px;
+  background: #0b0612;
+  border: 3px solid var(--gold);
+  box-shadow: 6px 6px 0 var(--coral);
+  transition:
+    transform 0.45s cubic-bezier(0.2, 2, 0.4, 1),
+    opacity 0.2s;
+}
+.passed b {
+  display: block;
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  font-size: 26px;
+  text-transform: uppercase;
+  color: var(--gold);
+  line-height: 1;
+}
+.passed span {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.isPassed .passed {
+  opacity: 1;
+  transform: rotate(6deg) scale(1);
+}
+
+/* Inner pages: the existing case-study layout, re-skinned for the night drive */
+.pageMode main {
+  padding-top: 90px;
+}
+.pageMode main > div {
+  --bg: transparent;
+  --panel: rgba(15, 5, 24, 0.62);
+  --coral: #ff6f61;
+  --muted: #f3d6dc;
+  --line: rgba(255, 255, 255, 0.22);
+  background: transparent;
+}
+.pageMode h1,
+.pageMode h2 {
+  font-family: var(--display), Impact, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.pageMode h1 {
+  font-size: clamp(64px, 10vw, 150px);
+  line-height: 0.9;
+  background: linear-gradient(90deg, var(--gold), var(--coral) 45%, #ff3d8b);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.pageMode article {
+  background: rgba(15, 5, 24, 0.55);
+  border-left: 4px solid var(--coral);
+  padding: 26px 28px;
+  margin-bottom: 18px;
+}
+
 /* Phones: text on top, portrait below (guide ch. 11) */
 @media (max-width: 800px) {
   .nav nav a:not(.navCta) {
     display: none;
+  }
+  .hud span {
+    display: none;
+  }
+  .hud {
+    top: 76px;
+  }
+  .stars svg {
+    width: 16px;
+  }
+  .loaderArt {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1.4fr 1fr 1fr;
+  }
+  .loaderStatus {
+    bottom: auto;
+    top: 24px;
+    right: 20px;
+  }
+  .loaderBrand {
+    bottom: 40px;
+  }
+  .passed {
+    right: 6px;
   }
   .hero {
     top: 13vh;
@@ -462,7 +783,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mask,
-  .scrollCue {
+  .scrollCue,
+  .loaderArt {
     display: none;
   }
   .opening {
@@ -475,7 +797,6 @@
 
 /* Animation hooks: GSAP targets these, so they must exist as CSS module classes */
 .heroFade,
-.keyhole,
-.keyholeGlow {
+.keyhole {
   will-change: transform, opacity;
 }

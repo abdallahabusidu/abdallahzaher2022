@@ -1,0 +1,274 @@
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { Anton } from "next/font/google";
+import { ReactNode, useEffect, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { ArrowUpRight } from "lucide-react";
+import { featuredWork } from "../../data/featuredWork";
+import { setSound, sfx, soundOn } from "./sound";
+import s from "../../styles/Vice.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const display = Anton({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--display",
+});
+
+// WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
+const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
+
+export const EMAIL = "abdallahabusidu@gmail.com";
+const LOGO = "M2 31 22 4l19 27M12 21h20M32 5h28L38 30h25";
+
+const TIPS = [
+  "Tip: every mission on this site is a real product that shipped.",
+  "Tip: scroll slowly through the intro. The sun is worth watching.",
+  "Tip: the archive holds every side quest, not just the main missions.",
+  "Tip: turn the sound on for the full drive.",
+  "Tip: a clear brief is the fastest car in the city.",
+];
+
+export function useMotion() {
+  const [motion, setMotion] = useState(true);
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotion(!query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return motion;
+}
+
+type Props = { children: ReactNode; page?: boolean; motion: boolean };
+
+export default function ViceShell({ children, page, motion }: Props) {
+  const [ready, setReady] = useState(false);
+  const [sound, setSoundState] = useState(false);
+  const [stars, setStars] = useState(0);
+  const [loader, setLoader] = useState<"loading" | "ready" | "done">("loading");
+  const [progress, setProgress] = useState(0);
+  const [tip, setTip] = useState(0);
+
+  // The loading screen shows once per visit; later pages skip it
+  // (read after mount: sessionStorage doesn't exist during server render)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (sessionStorage.getItem("vice-entered")) setLoader("done");
+  }, []);
+
+  // Progress crawls toward 90% and completes once the scene and fonts are in
+  useEffect(() => {
+    if (loader !== "loading") return;
+    const started = performance.now();
+    let fontsReady = false;
+    document.fonts.ready.then(() => (fontsReady = true));
+    const id = setInterval(() => {
+      setProgress((p) => Math.min(p + (90 - p) * 0.08, 90));
+      const sceneDone = ready || !document.querySelector("canvas");
+      if (fontsReady && sceneDone && performance.now() - started > 1800) {
+        setProgress(100);
+        setLoader("ready");
+      }
+    }, 60);
+    const tips = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 3000);
+    return () => [id, tips].forEach(clearInterval);
+  }, [loader, ready]);
+
+  // Hold the page still behind the loader
+  useEffect(() => {
+    document.documentElement.style.overflow = loader === "done" ? "" : "hidden";
+  }, [loader]);
+
+  const enter = async (withSound: boolean) => {
+    sessionStorage.setItem("vice-entered", "1");
+    await setSound(withSound);
+    setSoundState(withSound);
+    sfx.boom();
+    scrollTo(0, 0);
+    setLoader("done");
+  };
+
+  // Keep the visitor's sound choice across pages (audio needs a gesture to resume)
+  useEffect(() => {
+    if (localStorage.getItem("vice-sound") !== "on" || soundOn()) return;
+    const resume = () => setSound(true).then(() => setSoundState(true));
+    addEventListener("pointerdown", resume, { once: true });
+    return () => removeEventListener("pointerdown", resume);
+  }, []);
+
+  // UI sounds for every link and button
+  useEffect(() => {
+    let last: Element | null = null;
+    const over = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.("a, button") ?? null;
+      if (el && el !== last) sfx.hover();
+      last = el;
+    };
+    const click = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.("a, button")) sfx.click();
+    };
+    addEventListener("pointerover", over);
+    addEventListener("click", click);
+    return () => {
+      removeEventListener("pointerover", over);
+      removeEventListener("click", click);
+    };
+  }, []);
+
+  // Wanted level: one star per fifth of the page
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      setStars(max > 0 ? Math.round((scrollY / max) * 5) : 0);
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, []);
+
+  // Momentum scrolling (guide ch. 5), driven by GSAP's ticker so ScrollTrigger stays in sync
+  useEffect(() => {
+    if (!motion || loader !== "done") return;
+    const lenis = new Lenis({ lerp: 0.09, anchors: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [motion, loader]);
+
+  const toggleSound = async () => {
+    await setSound(!sound);
+    setSoundState(!sound);
+  };
+
+  return (
+    <div
+      className={`${s.site} ${display.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""}`}
+    >
+      <div className={s.world} aria-hidden="true">
+        <ViceScene motion={motion} page={page} onReady={() => setReady(true)} />
+      </div>
+
+      {loader !== "done" && (
+        <div
+          className={s.loader}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Loading"
+        >
+          <div className={s.loaderArt} aria-hidden="true">
+            <img src="/art/hero-portrait.webp" alt="" />
+            <img src={featuredWork[0].image} alt="" />
+            <img src={featuredWork[2].image} alt="" />
+          </div>
+          <div className={s.loaderBrand}>
+            <p className={s.eyebrow}>A Dubai story</p>
+            <p className={s.loaderName}>
+              Abdallah
+              <br />
+              <span className={s.gradient}>Zaher</span>
+            </p>
+          </div>
+          <div className={s.loaderStatus}>
+            <p className={s.loaderTip} aria-live="polite">
+              {TIPS[tip]}
+            </p>
+            {loader === "loading" ? (
+              <div className={s.loaderBar}>
+                <span className={s.spinner} aria-hidden="true" />
+                <div className={s.track}>
+                  <i style={{ width: `${progress}%` }} />
+                </div>
+                <b>{Math.round(progress)}%</b>
+              </div>
+            ) : (
+              <div className={s.actions}>
+                <button
+                  className={s.primary}
+                  autoFocus
+                  onClick={() => enter(true)}
+                >
+                  Enter with sound
+                </button>
+                <button className={s.secondary} onClick={() => enter(false)}>
+                  Enter muted
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <header className={s.nav}>
+        <Link href="/" className={s.brand} aria-label="Abdallah Zaher home">
+          <svg viewBox="0 0 66 36" aria-hidden="true">
+            <path d={LOGO} fill="none" stroke="currentColor" strokeWidth="4" />
+          </svg>
+        </Link>
+        <nav aria-label="Main navigation">
+          <Link href="/#missions">Missions</Link>
+          <Link href="/#story">Story</Link>
+          <Link href="/projects">Archive</Link>
+          <button
+            className={s.soundToggle}
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label={sound ? "Mute sound" : "Turn sound on"}
+          >
+            <span className={sound ? s.eqOn : ""} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+          <a className={s.navCta} href={`mailto:${EMAIL}`}>
+            Let’s talk
+          </a>
+        </nav>
+      </header>
+
+      <div className={s.hud} aria-hidden="true">
+        <div className={s.stars}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <svg key={i} viewBox="0 0 24 24" className={i < stars ? s.lit : ""}>
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z" />
+            </svg>
+          ))}
+        </div>
+        <span>Wanted by your next team</span>
+      </div>
+
+      <main>{children}</main>
+    </div>
+  );
+}
+
+export function ViceContact() {
+  return (
+    <section className={s.contact} aria-labelledby="contact-title">
+      <p className={s.eyebrow}>Next chapter</p>
+      <h2 id="contact-title">
+        Let’s build <span className={s.gradient}>something loud.</span>
+      </h2>
+      <a className={s.primary} href={`mailto:${EMAIL}`}>
+        {EMAIL} <ArrowUpRight size={18} />
+      </a>
+      <div className={s.socials}>
+        <a href="https://github.com/abdallahabusidu">GitHub</a>
+        <a href="https://linkedin.com/in/abdallahabusidu">LinkedIn</a>
+        <a href="https://www.youtube.com/@CodewithPosidoon">YouTube</a>
+      </div>
+      <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
+    </section>
+  );
+}
