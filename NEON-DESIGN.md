@@ -57,11 +57,11 @@ Prompt: Use case: stylized-concept. Standalone landscape 3:2 conceptual editoria
 
 Production build and TypeScript compilation passed. Browser checks covered the desktop/mobile layouts, menu open/close and section navigation, project navigation, experience expansion, combined archive search/category filtering, empty results, and filter reset. No Lighthouse score or cross-browser compatibility claim is made. Changes have not been pushed or deployed.
 
-## 3D hero (built from "Build 3D Websites" guide)
+## Homepage: sunset-to-neon cinematic redesign
 
-The hero's right side is now a live WebGL scene in React Three Fiber (`components/HeroScene.tsx`): the header's AZ mark as a chrome tube, orbited by a coral ring and four worlds, one per featured project in `data/featuredWork.ts` (colour from each project's `color`).
+The homepage (`components/vice/ViceHome.tsx`, `styles/Vice.module.css`) replaces the neon homepage; project pages and the archive keep the neon styles.
 
-- Model: `blender/monogram.py` builds it in Blender from the logo's SVG path and exports `public/models/monogram.glb` (6 meshes, about 0.5 MB). It also renders `public/art/hero-3d-poster.webp`, shown instantly and as the no-WebGL fallback. Rebuild with `/Applications/Blender.app/Contents/MacOS/Blender -b -P blender/monogram.py`.
-- Interaction: cursor parallax with frame-rate independent `damp`, gentle scroll drift, hover a world to light it and name it, click or tap to open its project page. No OrbitControls, so phones can always scroll.
-- Lighting: `RoomEnvironment` for studio reflections (no HDRI download), one key light and a coral rim light.
-- Performance and access: Three.js loads after the page via `next/dynamic`, pixel ratio capped at 2 (1.5 on phones), the loop stops when paused, off-screen or under reduced motion, and the canvas has an `aria-label`.
+- One fixed WebGL canvas (`components/vice/ViceScene.tsx`, React Three Fiber) sits behind the page with two GLSL shaders: a sunset over a city skyline and ocean that turns into neon night as you scroll, and `public/art/hero-portrait.webp` rendered as poster art (four-tone sunset gradient map, halftone shadows, ink outline, cursor-driven rim light, chromatic split as it leaves).
+- The opening shot: the AZ logo is a keyhole that zooms open on scroll (GSAP ScrollTrigger on an SVG mask), then the hero title rises in.
+- Missions (featured work) open like trailer frames, section titles drift with scroll, and Lenis gives momentum scrolling.
+- A CSS sunset and a plain portrait image show before WebGL is ready and when it is unavailable. Reduced motion skips the keyhole, Lenis, marquee and shader animation.
