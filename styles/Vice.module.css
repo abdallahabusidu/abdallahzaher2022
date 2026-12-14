@@ -732,8 +732,11 @@
     transform 0.5s cubic-bezier(0.2, 1.4, 0.4, 1),
     box-shadow 0.5s;
 }
-.postcard:nth-child(2) {
+.postcard:nth-child(3n + 2) {
   margin-top: 70px;
+}
+.postcard:nth-child(3n) {
+  margin-top: 30px;
 }
 .postcard:hover {
   transform: rotate(0deg) translateY(-14px) scale(1.03);
@@ -829,11 +832,24 @@
     grid-template-columns: 1fr;
   }
   .postcards {
-    grid-template-columns: 1fr;
-    padding: 0 10px;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
   }
-  .postcard:nth-child(2) {
+  .postcard:nth-child(n) {
     margin-top: 0;
+    padding: 6px 6px 0;
+  }
+  .postcard:nth-child(even) {
+    margin-top: 40px;
+  }
+  .postcard b {
+    font-size: 20px;
+  }
+  .postcard span {
+    font-size: 11px;
+  }
+  .postcard figcaption {
+    padding: 10px 4px 12px;
   }
   .flip .frame {
     order: 0;

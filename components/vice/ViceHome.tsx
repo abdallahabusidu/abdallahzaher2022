@@ -24,28 +24,70 @@ const STACK = [
   "Postgres",
 ];
 
-// Painted key art of Abdallah, generated from his own photo
+// Painted key art of Abdallah, generated from his own photos
 const POSTCARDS = [
+  {
+    src: "/art/key-talk.webp",
+    alt: "Painting of Abdallah laughing and explaining an idea over coffee at a beach cafe",
+    title: "Straight talk",
+    text: "No jargon. You hear what's built, why, and when.",
+    tilt: -3,
+  },
+  {
+    src: "/art/key-mask.webp",
+    alt: "Painting of Abdallah pulling off a pink ski mask, carrying a bag of glowing USB drives",
+    title: "The heist",
+    text: "Getting your data out of legacy systems, clean.",
+    tilt: 2,
+  },
   {
     src: "/art/key-drive.webp",
     alt: "Painting of Abdallah driving a white convertible along a coastal road at sunset",
     title: "Always moving",
     text: "From brief to shipped build without losing speed.",
+    tilt: -2,
+  },
+  {
+    src: "/art/key-chase.webp",
+    alt: "Painting of Abdallah running from a swarm of bug-shaped drones with his laptop",
+    title: "Bug hunt",
+    text: "They run. He codes faster.",
+    tilt: 3,
+  },
+  {
+    src: "/art/key-shisha.webp",
+    alt: "Painting of Abdallah at a shisha lounge blowing smoke shaped like code brackets",
+    title: "Off the clock",
+    text: "Best ideas show up between two brackets.",
     tilt: -4,
+  },
+  {
+    src: "/art/key-wink.webp",
+    alt: "Painting of Abdallah winking on a flamingo pool float aboard a yacht",
+    title: "Weekend mode",
+    text: "Ships on Friday, still answers on Saturday.",
+    tilt: 2,
   },
   {
     src: "/art/key-phone.webp",
     alt: "Painting of Abdallah on the phone, leaning on a palm tree at dusk",
     title: "Always reachable",
     text: "Clients talk to the engineer who builds the thing.",
+    tilt: -2,
+  },
+  {
+    src: "/art/key-boat.webp",
+    alt: "Painting of Abdallah smiling at the wheel of a speedboat past Dubai Marina at night",
+    title: "Full throttle",
+    text: "Web, mobile and AI, end to end.",
     tilt: 3,
   },
   {
     src: "/art/key-code.webp",
     alt: "Painting of Abdallah coding on a laptop on a rooftop at night",
     title: "After dark",
-    text: "Web, mobile and AI, shipped end to end.",
-    tilt: -2,
+    text: "Deep work while the city lights up.",
+    tilt: -3,
   },
 ];
 
@@ -303,7 +345,7 @@ export default function ViceHome() {
 
         <section className={s.section} aria-labelledby="postcards-title">
           <h2 id="postcards-title" className={s.bigTitle}>
-            Postcards from Dubai
+            Many faces of Zaher
           </h2>
           <div className={s.postcards}>
             {POSTCARDS.map((p, i) => (

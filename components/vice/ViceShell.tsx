@@ -165,9 +165,9 @@ export default function ViceShell({ children, page, motion }: Props) {
           aria-label="Loading"
         >
           <div className={s.loaderArt} aria-hidden="true">
-            <img src="/art/key-drive.webp" alt="" />
+            <img src="/art/key-mask.webp" alt="" />
             <img src="/art/key-night.webp" alt="" />
-            <img src="/art/key-phone.webp" alt="" />
+            <img src="/art/key-wink.webp" alt="" />
           </div>
           <div className={s.loaderBrand}>
             <p className={s.eyebrow}>A Dubai story</p>
