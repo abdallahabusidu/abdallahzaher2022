@@ -150,6 +150,24 @@
 .heroLine {
   display: inline-block;
 }
+/* sunset-and-palms lettering, matching the AZ mark and the loader */
+.heroTitle .heroLine {
+  background:
+    url("/art/palms.svg") 0 0 / 1.3em 1.6em repeat-x,
+    linear-gradient(180deg, #4a54e1 8%, #d63ad6 45%, #ff6fa0 72%, #ffbe5c 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 4px #5b1a8c;
+  paint-order: stroke fill;
+}
+.heroTitle {
+  filter: drop-shadow(5px 5px 0 #0b0612);
+}
+.heroTitle .lineMask {
+  padding: 4px 10px 8px 4px;
+  margin: -4px -10px -8px -4px;
+}
 .lede {
   font-size: clamp(16px, 1.35vw, 20px);
   line-height: 1.55;
