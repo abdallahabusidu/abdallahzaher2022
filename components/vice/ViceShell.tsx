@@ -58,7 +58,9 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
   const [sound, setSoundState] = useState(false);
   const [stars, setStars] = useState(0);
-  const [loader, setLoader] = useState<"loading" | "ready" | "done">("loading");
+  const [loader, setLoader] = useState<
+    "loading" | "ready" | "leaving" | "done"
+  >("loading");
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState(0);
 
@@ -100,8 +102,11 @@ export default function ViceShell({ children, page, motion }: Props) {
     await setSound(withSound);
     setSoundState(withSound);
     sfx.boom();
+    sfx.whoosh();
     scrollTo(0, 0);
-    setLoader("done");
+    // panels fly apart and a neon wipe crosses the screen, then the site
+    setLoader("leaving");
+    setTimeout(() => setLoader("done"), motion ? 1400 : 0);
   };
 
   // Keep the visitor's sound choice across pages (audio needs a gesture to resume)
@@ -171,7 +176,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
       {loader !== "done" && (
         <div
-          className={s.loader}
+          className={`${s.loader} ${loader === "leaving" ? s.leaving : ""}`}
           role="dialog"
           aria-modal="true"
           aria-label="Loading"
