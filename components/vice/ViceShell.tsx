@@ -30,7 +30,9 @@ const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
 const LOAD_MS = 3000;
 
 export const EMAIL = "abdallahabusidu@gmail.com";
-const LOGO = "M2 31 22 4l19 27M12 21h20M32 5h28L38 30h25";
+// Solid A (with its counter) and Z, filled with a sunset and palm shadows
+const LOGO_A = "M3 62 27 2h16l24 60H51l-4-12H23l-4 12zM28 38h14L35 17z";
+const LOGO_Z = "M72 2h54v12L92 50h34v12H70V50l34-36H72z";
 
 const TIPS = [
   "Tip: every mission on this site is a real product that shipped.",
@@ -226,8 +228,39 @@ export default function ViceShell({ children, page, motion }: Props) {
 
       <header className={s.nav}>
         <Link href="/" className={s.brand} aria-label="Abdallah Zaher home">
-          <svg viewBox="0 0 66 36" aria-hidden="true">
-            <path d={LOGO} fill="none" stroke="currentColor" strokeWidth="4" />
+          <svg viewBox="-4 -4 138 72" aria-hidden="true">
+            <defs>
+              <linearGradient id="azSun" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#4a54e1" />
+                <stop offset="0.45" stopColor="#d63ad6" />
+                <stop offset="0.75" stopColor="#ff6fa0" />
+                <stop offset="1" stopColor="#ffbe5c" />
+              </linearGradient>
+              <linearGradient id="azEdge" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#ffc15e" />
+                <stop offset="0.12" stopColor="#8a2bb8" />
+                <stop offset="1" stopColor="#5b1a8c" />
+              </linearGradient>
+              <pattern
+                id="azPalms"
+                width="46"
+                height="64"
+                patternUnits="userSpaceOnUse"
+              >
+                <image href="/art/palms.svg" width="46" height="64" />
+              </pattern>
+            </defs>
+            <g
+              fillRule="evenodd"
+              stroke="url(#azEdge)"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            >
+              <path d={LOGO_A} fill="url(#azSun)" paintOrder="stroke" />
+              <path d={LOGO_Z} fill="url(#azSun)" paintOrder="stroke" />
+              <path d={LOGO_A} fill="url(#azPalms)" stroke="none" />
+              <path d={LOGO_Z} fill="url(#azPalms)" stroke="none" />
+            </g>
           </svg>
         </Link>
         <nav aria-label="Main navigation">

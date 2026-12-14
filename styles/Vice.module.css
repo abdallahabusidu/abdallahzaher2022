@@ -65,7 +65,8 @@
   mix-blend-mode: difference;
 }
 .brand svg {
-  width: 58px;
+  width: 74px;
+  filter: drop-shadow(0 0 10px rgba(214, 58, 214, 0.45));
   color: #fff;
   display: block;
 }
@@ -245,8 +246,16 @@
   line-height: 0.9;
   margin: 0 0 clamp(40px, 8vh, 90px);
   white-space: nowrap;
+  /* sunset fill with palm shadows, purple rim: same family as the AZ mark */
+  background:
+    url("/art/palms.svg") 0 0 / 1.3em 1.6em repeat-x,
+    linear-gradient(180deg, #4a54e1 8%, #d63ad6 45%, #ff6fa0 72%, #ffbe5c 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
   color: transparent;
-  -webkit-text-stroke: 2px rgba(255, 246, 239, 0.85);
+  -webkit-text-stroke: 3px #5b1a8c;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 6px 0 #0b0612);
 }
 
 /* Missions */
