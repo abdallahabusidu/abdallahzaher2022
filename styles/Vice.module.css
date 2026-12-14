@@ -1728,6 +1728,8 @@
   scale: 1.08;
 }
 .dock {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   margin-top: 26px;
   padding: 12px;
   border-radius: 28px;

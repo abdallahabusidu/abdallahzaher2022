@@ -5,7 +5,15 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { ArrowUpRight, Briefcase, Code, Mail, Phone, Play } from "lucide-react";
+import {
+  ArrowUpRight,
+  Briefcase,
+  Code,
+  Mail,
+  MessageCircle,
+  Phone,
+  Play,
+} from "lucide-react";
 import { nextStation, setSound, sfx, soundOn } from "./sound";
 import Collage from "./Collage";
 import s from "../../styles/Vice.module.css";
@@ -31,6 +39,8 @@ const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
 const LOAD_MS = 3000;
 
 export const EMAIL = "abdallahabusidu@gmail.com";
+export const PHONE = "+971527759096";
+export const WHATSAPP = "https://wa.link/27dibf";
 // Solid A (with its counter) and Z, filled with a sunset and palm shadows
 const LOGO_A = "M3 62 27 2h16l24 60H51l-4-12H23l-4 12zM28 38h14L35 17z";
 const LOGO_Z = "M72 2h54v12L92 50h34v12H70V50l34-36H72z";
@@ -485,11 +495,17 @@ export function ViceContact() {
           ))}
         </ul>
         <div className={s.dock}>
-          <a href={`mailto:${EMAIL}`}>
+          <a href={`tel:${PHONE}`}>
             <i aria-hidden="true">
               <Phone size={34} strokeWidth={2.6} />
             </i>
-            Call Abdallah
+            Call
+          </a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <i aria-hidden="true">
+              <MessageCircle size={34} strokeWidth={2.6} />
+            </i>
+            WhatsApp
           </a>
         </div>
       </div>
