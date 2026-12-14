@@ -1,7 +1,7 @@
 import s from "../../styles/Vice.module.css";
 
 // Painted key art of Abdallah, generated from his own photos
-const POSTCARDS = [
+export const POSTCARDS = [
   {
     src: "/art/key-talk.webp",
     alt: "Painting of Abdallah laughing and explaining an idea over coffee at a beach cafe",

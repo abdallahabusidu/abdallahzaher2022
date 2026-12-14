@@ -1010,6 +1010,49 @@
   margin-bottom: 18px;
 }
 
+/* Painted cards floating over the page edges */
+.homeRoot {
+  position: relative;
+}
+.scatter {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: clip;
+}
+.sticker {
+  position: absolute;
+  width: clamp(110px, 12vw, 200px);
+  margin: 0;
+  padding: 8px 8px 0;
+  background: #fff6ef;
+  rotate: var(--tilt);
+  box-shadow: 0 24px 50px rgba(10, 2, 20, 0.55);
+  pointer-events: auto;
+  transition:
+    rotate 0.4s cubic-bezier(0.2, 1.4, 0.4, 1),
+    scale 0.4s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.sticker:hover {
+  rotate: 0deg;
+  scale: 1.6;
+  z-index: 2;
+}
+.sticker img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+.sticker figcaption {
+  padding: 6px 2px 8px;
+  font-family: var(--display), Impact, sans-serif;
+  font-size: clamp(11px, 1vw, 16px);
+  text-transform: uppercase;
+  color: #c2185b;
+}
+
 /* Collage: slanted comic panels with black gutters */
 .collage {
   display: grid;
@@ -1077,6 +1120,13 @@
   }
   .stars svg {
     width: 16px;
+  }
+  .sticker {
+    width: 84px;
+    padding: 4px 4px 0;
+  }
+  .sticker figcaption {
+    display: none;
   }
   .heroHud .stats,
   .subtitle {
