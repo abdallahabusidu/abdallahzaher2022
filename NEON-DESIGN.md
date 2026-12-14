@@ -56,3 +56,12 @@ Prompt: Use case: stylized-concept. Standalone landscape 3:2 conceptual editoria
 ## Verification
 
 Production build and TypeScript compilation passed. Browser checks covered the desktop/mobile layouts, menu open/close and section navigation, project navigation, experience expansion, combined archive search/category filtering, empty results, and filter reset. No Lighthouse score or cross-browser compatibility claim is made. Changes have not been pushed or deployed.
+
+## Homepage: sunset-to-neon cinematic redesign
+
+The homepage (`components/vice/ViceHome.tsx`, `styles/Vice.module.css`) replaces the neon homepage; project pages and the archive keep the neon styles.
+
+- One fixed WebGL canvas (`components/vice/ViceScene.tsx`, React Three Fiber) sits behind the page with two GLSL shaders: a sunset over a city skyline and ocean that turns into neon night as you scroll, and `public/art/hero-portrait.webp` rendered as poster art (four-tone sunset gradient map, halftone shadows, ink outline, cursor-driven rim light, chromatic split as it leaves).
+- The opening shot: the AZ logo is a keyhole that zooms open on scroll (GSAP ScrollTrigger on an SVG mask), then the hero title rises in.
+- Missions (featured work) open like trailer frames, section titles drift with scroll, and Lenis gives momentum scrolling.
+- A CSS sunset and a plain portrait image show before WebGL is ready and when it is unavailable. Reduced motion skips the keyhole, Lenis, marquee and shader animation.

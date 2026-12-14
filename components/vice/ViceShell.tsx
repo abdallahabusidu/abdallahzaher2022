@@ -1,0 +1,628 @@
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { Anton, Mr_Dafoe } from "next/font/google";
+import { ReactNode, useEffect, useRef, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import {
+  ArrowUpRight,
+  Briefcase,
+  Car,
+  Cctv,
+  Code,
+  Gem,
+  Landmark,
+  Mail,
+  MessageCircle,
+  Phone,
+  Play,
+  Shirt,
+  User,
+  Users,
+  Wallet,
+} from "lucide-react";
+import { setSound, sfx, soundOn } from "./sound";
+import { RadioWheel } from "./Overlays";
+import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
+import Collage from "./Collage";
+import s from "../../styles/Vice.module.css";
+
+gsap.registerPlugin(ScrollTrigger);
+
+const display = Anton({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--display",
+});
+
+// neon script for the intro's city name
+const script = Mr_Dafoe({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--script",
+});
+
+// WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
+const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
+
+const LOAD_MS = 3000;
+
+export const EMAIL = "abdallahabusidu@gmail.com";
+export const PHONE = "+971527759096";
+export const WHATSAPP = "https://wa.link/27dibf";
+// Solid A (with its counter) and Z, filled with a sunset and palm shadows
+const LOGO_A = "M3 62 27 2h16l24 60H51l-4-12H23l-4 12zM28 38h14L35 17z";
+const LOGO_Z = "M72 2h54v12L92 50h34v12H70V50l34-36H72z";
+
+const TIPS = [
+  "Tip: every mission on this site is a real product that shipped.",
+  "Tip: scroll slowly through the intro. The sun is worth watching.",
+  "Tip: the archive holds every side quest, not just the main missions.",
+  "Tip: turn the sound on for the full drive.",
+  "Tip: a clear brief is the fastest car in the city.",
+  "Tip: type RAIN, NIGHT or BOSS anywhere on the site.",
+  "Tip: short on cash? Type CASH, BANK or STASH.",
+];
+
+// Cheat codes: typed anywhere, each toggles a class on the site
+const CHEATS: Record<string, string> = {
+  RAIN: "Cheat activated: monsoon",
+  NIGHT: "Cheat activated: midnight",
+  BOSS: "Cheat activated: boss mode",
+};
+// Money cheats: each one pays into an account
+const PAYOUTS: Record<string, [keyof Accounts, number]> = {
+  CASH: ["cash", 250000],
+  BANK: ["bank", 1000000],
+  STASH: ["stash", 100000],
+};
+
+export function useMotion() {
+  const [motion, setMotion] = useState(true);
+  useEffect(() => {
+    const query = matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setMotion(!query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return motion;
+}
+
+type Props = { children: ReactNode; page?: boolean; motion: boolean };
+
+// Set once the visitor presses Start; lives until the next full page load,
+// so the loading screen shows on a reload but not on in-site navigation
+let enteredThisLoad = false;
+
+export default function ViceShell({ children, page, motion }: Props) {
+  const [ready, setReady] = useState(false);
+  const [sound, setSoundState] = useState(false);
+  const [stars, setStars] = useState(0);
+  // Line of sight: "seen" while scrolling (white), "losing" just after
+  // (flashing white), then "search" (red) once the visitor stops
+  const [sight, setSight] = useState<"seen" | "losing" | "search">("search");
+  const [loader, setLoader] = useState<
+    "loading" | "ready" | "leaving" | "done"
+  >("loading");
+  const [progress, setProgress] = useState(0);
+  const [tip, setTip] = useState(0);
+  const [busted, setBusted] = useState(false);
+  const [toast, setToast] = useState("");
+  const [cheats, setCheats] = useState<string[]>([]);
+
+  const cheatsRef = useRef<string[]>([]);
+
+  const say = (text: string) => {
+    setToast(text);
+    clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(""), 2400);
+  };
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  // The loading screen shows once per page load: navigating back home skips
+  // it, and inner pages also skip it after a visit this session
+  useEffect(() => {
+    if (enteredThisLoad || (page && sessionStorage.getItem("vice-entered"))) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLoader("done");
+      setSoundState(soundOn());
+    }
+  }, [page]);
+  const started = useRef(0);
+  const loaderRef = useRef<HTMLDivElement>(null);
+
+  // Progress crawls toward 90% and completes once the scene and fonts are in
+  useEffect(() => {
+    if (loader !== "loading") return;
+    if (!started.current) started.current = performance.now();
+    let fontsReady = false;
+    document.fonts.ready.then(() => (fontsReady = true));
+    const id = setInterval(() => {
+      // the bar fills over a fixed 3 seconds, then waits for the scene if needed
+      const t = performance.now() - started.current;
+      setProgress(Math.min((t / LOAD_MS) * 100, 99));
+      const sceneDone = ready || !document.querySelector("canvas");
+      if (fontsReady && sceneDone && t > LOAD_MS) {
+        setProgress(100);
+        setLoader("ready");
+      }
+    }, 60);
+    const tips = setInterval(() => setTip((t) => (t + 1) % TIPS.length), 3000);
+    return () => [id, tips].forEach(clearInterval);
+  }, [loader, ready]);
+
+  // Hold the page still behind the loader
+  useEffect(() => {
+    document.documentElement.style.overflow = loader === "done" ? "" : "hidden";
+  }, [loader]);
+
+  const enter = async (withSound: boolean) => {
+    sessionStorage.setItem("vice-entered", "1");
+    enteredThisLoad = true;
+    await setSound(withSound);
+    setSoundState(withSound);
+    sfx.boom();
+    sfx.whoosh();
+    scrollTo(0, 0);
+    setLoader("leaving");
+    const root = loaderRef.current;
+    if (!motion || !root) return setLoader("done");
+
+    // the camera dives into the centre panel while the others burst outward,
+    // a neon wipe crosses (CSS), then the loader fades onto the intro
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    const panels = gsap.utils.toArray<HTMLElement>(`.${s.panel}`, root);
+    const tl = gsap.timeline({ onComplete: () => setLoader("done") });
+    // safety net: a background tab pauses GSAP, so never leave the visitor stuck
+    setTimeout(() => setLoader("done"), 2000);
+    tl.to(root.querySelectorAll(`.${s.loaderBrand}, .${s.loaderStatus}`), {
+      autoAlpha: 0,
+      y: 40,
+      duration: 0.35,
+      ease: "power2.in",
+    });
+    panels.forEach((el, i) => {
+      if (i === 0) {
+        tl.to(
+          el,
+          { scale: 2.6, autoAlpha: 0, duration: 1, ease: "power3.in" },
+          0,
+        );
+        return;
+      }
+      const r = el.getBoundingClientRect();
+      const dx = r.left + r.width / 2 - cx;
+      const dy = r.top + r.height / 2 - cy;
+      tl.to(
+        el,
+        {
+          x: dx * 1.4,
+          y: dy * 1.4,
+          rotation: gsap.utils.random(-18, 18),
+          scale: 0.85,
+          autoAlpha: 0,
+          duration: 0.9,
+          ease: "power3.in",
+        },
+        0.05 + Math.hypot(dx, dy) / 6000,
+      );
+    });
+    tl.to(root, { backgroundColor: "rgba(11,6,18,0)", duration: 0.4 }, 0.7);
+  };
+
+  // Keep the visitor's sound choice across pages (audio needs a gesture to resume)
+  useEffect(() => {
+    if (localStorage.getItem("vice-sound") !== "on" || soundOn()) return;
+    const resume = () => setSound(true).then(() => setSoundState(true));
+    addEventListener("pointerdown", resume, { once: true });
+    return () => removeEventListener("pointerdown", resume);
+  }, []);
+
+  // UI sounds for every link and button
+  useEffect(() => {
+    let last: Element | null = null;
+    const over = (e: PointerEvent) => {
+      const el = (e.target as Element).closest?.("a, button") ?? null;
+      if (el && el !== last) sfx.hover();
+      last = el;
+    };
+    const click = (e: MouseEvent) => {
+      if ((e.target as Element).closest?.("a, button")) sfx.click();
+    };
+    addEventListener("pointerover", over);
+    addEventListener("click", click);
+    return () => {
+      removeEventListener("pointerover", over);
+      removeEventListener("click", click);
+    };
+  }, []);
+
+  useEffect(() => {
+    let lose: ReturnType<typeof setTimeout>;
+    let search: ReturnType<typeof setTimeout>;
+    const seen = () => {
+      setSight("seen");
+      clearTimeout(lose);
+      clearTimeout(search);
+      lose = setTimeout(() => setSight("losing"), 300);
+      search = setTimeout(() => setSight("search"), 2200);
+    };
+    addEventListener("scroll", seen, { passive: true });
+    return () => {
+      removeEventListener("scroll", seen);
+      clearTimeout(lose);
+      clearTimeout(search);
+    };
+  }, []);
+
+  // Wanted level: one star per fifth of the page
+  useEffect(() => {
+    const update = () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      const level = max > 0 ? Math.round((scrollY / max) * 5) : 0;
+      setStars(level);
+      // five stars: busted, once per visit
+      if (level === 5 && !page && !sessionStorage.getItem("vice-busted")) {
+        sessionStorage.setItem("vice-busted", "1");
+        setBusted(true);
+        addMoney("cash", -5000); // the fine
+        sfx.busted();
+      }
+    };
+    update();
+    addEventListener("scroll", update, { passive: true });
+    return () => removeEventListener("scroll", update);
+  }, [page]);
+
+  // Cheat codes: the last few letters typed outside a form field
+  useEffect(() => {
+    let typed = "";
+    const key = (e: KeyboardEvent) => {
+      if ((e.target as Element).closest?.("input, textarea, [contenteditable]"))
+        return;
+      if (e.key === "Escape") setBusted(false);
+      if (!/^[a-z]$/i.test(e.key)) return;
+      typed = (typed + e.key.toUpperCase()).slice(-5);
+      const pay = Object.keys(PAYOUTS).find((c) => typed.endsWith(c));
+      if (pay) {
+        typed = "";
+        sfx.cheat();
+        const [account, amount] = PAYOUTS[pay];
+        addMoney(account, amount);
+        say(`Cheat activated: +${money(amount)} ${account}`);
+        return;
+      }
+      const code = Object.keys(CHEATS).find((c) => typed.endsWith(c));
+      if (!code) return;
+      typed = "";
+      sfx.cheat();
+      const on = cheatsRef.current;
+      const active = !on.includes(code);
+      cheatsRef.current = active ? [...on, code] : on.filter((c) => c !== code);
+      setCheats(cheatsRef.current);
+      say(active ? CHEATS[code] : `Cheat off: ${code.toLowerCase()}`);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
+
+  // Momentum scrolling (guide ch. 5), driven by GSAP's ticker so ScrollTrigger stays in sync
+  useEffect(() => {
+    if (!motion || loader !== "done") return;
+    const lenis = new Lenis({ lerp: 0.09, anchors: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [motion, loader]);
+
+  const toggleSound = async () => {
+    await setSound(!sound);
+    setSoundState(!sound);
+  };
+
+  // Radio: switching stations also turns the sound on
+  const [radioOpen, setRadioOpen] = useState(false);
+  const setRadio = async (next: boolean) => {
+    await setSound(next);
+    setSoundState(next);
+  };
+
+  return (
+    <div
+      className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""} ${cheats.map((c) => s[`cheat${c}`]).join(" ")}`}
+    >
+      <div className={s.world} aria-hidden="true">
+        <ViceScene motion={motion} page={page} onReady={() => setReady(true)} />
+      </div>
+
+      {loader !== "done" && (
+        <div
+          ref={loaderRef}
+          className={`${s.loader} ${loader === "leaving" ? s.leaving : ""}`}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Loading"
+        >
+          <div className={s.loaderArt} aria-hidden="true">
+            <Collage />
+          </div>
+          <div className={s.loaderBrand}>
+            <p className={s.eyebrow}>A Dubai story</p>
+            <p className={s.loaderName}>
+              <span>Abdallah</span>
+              <br />
+              <span>Zaher</span>
+            </p>
+          </div>
+          <div className={s.loaderStatus}>
+            <p className={s.loaderTip} aria-live="polite">
+              {TIPS[tip]}
+            </p>
+            {loader === "loading" ? (
+              <div className={s.loaderBar}>
+                <span className={s.spinner} aria-hidden="true" />
+                <div className={s.track}>
+                  <i style={{ width: `${progress}%` }} />
+                </div>
+                <b>{Math.round(progress)}%</b>
+              </div>
+            ) : (
+              <div className={s.actions}>
+                <button
+                  className={s.primary}
+                  autoFocus
+                  onClick={() => enter(true)}
+                >
+                  Start
+                </button>
+                <button className={s.secondary} onClick={() => enter(false)}>
+                  Start muted
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      <header className={s.nav}>
+        <Link href="/" className={s.brand} aria-label="Abdallah Zaher home">
+          <svg viewBox="-4 -4 138 72" aria-hidden="true">
+            <defs>
+              <linearGradient id="azSun" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#4a54e1" />
+                <stop offset="0.45" stopColor="#d63ad6" />
+                <stop offset="0.75" stopColor="#ff6fa0" />
+                <stop offset="1" stopColor="#ffbe5c" />
+              </linearGradient>
+              <linearGradient id="azEdge" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#ffc15e" />
+                <stop offset="0.12" stopColor="#8a2bb8" />
+                <stop offset="1" stopColor="#5b1a8c" />
+              </linearGradient>
+              <pattern
+                id="azPalms"
+                width="46"
+                height="64"
+                patternUnits="userSpaceOnUse"
+              >
+                <image href="/art/palms.svg" width="46" height="64" />
+              </pattern>
+            </defs>
+            <g
+              fillRule="evenodd"
+              stroke="url(#azEdge)"
+              strokeWidth="3.5"
+              strokeLinejoin="round"
+            >
+              <path d={LOGO_A} fill="url(#azSun)" paintOrder="stroke" />
+              <path d={LOGO_Z} fill="url(#azSun)" paintOrder="stroke" />
+              <path d={LOGO_A} fill="url(#azPalms)" stroke="none" />
+              <path d={LOGO_Z} fill="url(#azPalms)" stroke="none" />
+            </g>
+          </svg>
+        </Link>
+        <nav aria-label="Main navigation">
+          <Link href="/#missions">Missions</Link>
+          <Link href="/#story">Story</Link>
+          <Link href="/projects">Archive</Link>
+          <button
+            className={s.soundToggle}
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label={sound ? "Mute sound" : "Turn sound on"}
+          >
+            <span className={sound ? s.eqOn : ""} aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+          <button
+            className={s.radio}
+            onClick={() => setRadioOpen(true)}
+            aria-label="Open the radio"
+          >
+            FM
+          </button>
+          <a className={s.navCta} href={`mailto:${EMAIL}`}>
+            Let’s talk
+          </a>
+        </nav>
+      </header>
+
+      <div className={s.hud} aria-hidden="true">
+        <div className={`${s.stars} ${s[sight]}`}>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <svg key={i} viewBox="0 0 24 24" className={i < stars ? s.lit : ""}>
+              <path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z" />
+            </svg>
+          ))}
+        </div>
+        <ul className={s.clues}>
+          {CLUES.slice(0, stars).map(({ icon: Icon, label }) => (
+            <li key={label} title={label}>
+              <Icon size={16} strokeWidth={2.4} />
+            </li>
+          ))}
+        </ul>
+        <span>Wanted by your next team</span>
+        <MoneyHud />
+      </div>
+
+      {cheats.includes("RAIN") && <div className={s.rain} aria-hidden="true" />}
+
+      <p className={`${s.toast} ${toast ? s.toastOn : ""}`} role="status">
+        {toast}
+      </p>
+
+      {radioOpen && (
+        <RadioWheel
+          on={sound}
+          setOn={setRadio}
+          close={() => setRadioOpen(false)}
+        />
+      )}
+
+      {busted && (
+        <div
+          className={s.busted}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="busted-title"
+        >
+          <h2 id="busted-title">Busted</h2>
+          <p className={s.fine}>Fine paid · −$5,000</p>
+          <p>
+            Five stars. You scrolled through every mission, so you&apos;re
+            clearly interested. Time to talk.
+          </p>
+          <div className={s.actions}>
+            <a className={s.primary} href={`mailto:${EMAIL}`} autoFocus>
+              Let&apos;s talk <ArrowUpRight size={16} />
+            </a>
+            <button className={s.secondary} onClick={() => setBusted(false)}>
+              Keep looking
+            </button>
+          </div>
+        </div>
+      )}
+
+      <main>{children}</main>
+    </div>
+  );
+}
+
+// Clues the "police" pick up, one more per wanted star
+const CLUES = [
+  { icon: User, label: "They know what you look like" },
+  { icon: Cctv, label: "Caught on camera reading the missions" },
+  { icon: Car, label: "Your ride has been spotted" },
+  { icon: Shirt, label: "They know what you're wearing" },
+  { icon: Users, label: "You're travelling with a crew" },
+];
+
+// Money counters: a white amount beside a round badge with a coloured ring
+const ACCOUNTS = [
+  { key: "stash", icon: Gem, color: "#c084fc", fill: 0.15 },
+  { key: "cash", icon: Wallet, color: "#4ade80", fill: 0.3 },
+  { key: "bank", icon: Landmark, color: "#5eead4", fill: 0.75 },
+] as const;
+
+function MoneyHud() {
+  const w = useWallet();
+  return (
+    <ul className={s.money}>
+      {ACCOUNTS.map(({ key, icon: Icon, color, fill }) => (
+        <li key={key} style={{ ["--ring" as string]: color }}>
+          <b>{money(w[key])}</b>
+          <i
+            aria-label={key}
+            style={{ ["--fill" as string]: `${fill * 360}deg` }}
+          >
+            <Icon size={15} strokeWidth={2.6} />
+          </i>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const CONTACTS = [
+  { name: "Mail", icon: Mail, href: `mailto:${EMAIL}` },
+  { name: "GitHub", icon: Code, href: "https://github.com/abdallahabusidu" },
+  {
+    name: "LinkedIn",
+    icon: Briefcase,
+    href: "https://linkedin.com/in/abdallahabusidu",
+  },
+  {
+    name: "YouTube",
+    icon: Play,
+    href: "https://www.youtube.com/@CodewithPosidoon",
+  },
+];
+
+// Contact as an in-game phone: the contact list, then the call button
+export function ViceContact() {
+  const w = useWallet();
+  return (
+    <section className={s.contact} aria-labelledby="contact-title">
+      <div>
+        <p className={s.eyebrow}>Next chapter</p>
+        <h2 id="contact-title">
+          Let’s build <span className={s.gradient}>something loud.</span>
+        </h2>
+        <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
+      </div>
+      <div className={s.phone}>
+        <div className={s.phoneBar} aria-hidden="true">
+          <span>21:00</span>
+          <span>DXB 5G ▮▮▮</span>
+        </div>
+        <p className={s.phoneTitle}>Abdallah</p>
+        <div className={s.bankWidget}>
+          <span>Creek Bank · Dubai</span>
+          <b>{money(w.bank)}</b>
+          <small>
+            Cash {money(w.cash)} · Stash {money(w.stash)}
+          </small>
+        </div>
+        <ul className={s.apps}>
+          {CONTACTS.map(({ name, icon: Icon, href }) => (
+            <li key={name}>
+              <a href={href}>
+                <i aria-hidden="true">
+                  <Icon size={34} strokeWidth={2.6} />
+                </i>
+                {name}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className={s.dock}>
+          <a href={`tel:${PHONE}`}>
+            <i aria-hidden="true">
+              <Phone size={34} strokeWidth={2.6} />
+            </i>
+            Call
+          </a>
+          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
+            <i aria-hidden="true">
+              <MessageCircle size={34} strokeWidth={2.6} />
+            </i>
+            WhatsApp
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
