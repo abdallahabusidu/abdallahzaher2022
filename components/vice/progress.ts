@@ -7,6 +7,8 @@ export type Progress = {
   achievements: string[];
   collectibles: string[];
   loot: string[];
+  lootRound: number;
+  lootBack: number;
   cheats: number;
   earned: number;
   since: number;
@@ -48,6 +50,8 @@ const START: Progress = {
   achievements: [],
   collectibles: [],
   loot: [],
+  lootRound: 0,
+  lootBack: 0,
   cheats: 0,
   earned: 0,
   since: 0,
@@ -116,7 +120,23 @@ export function findLoot(id: LootId) {
     app: "Loot",
     text: `${name} · +$${value.toLocaleString("en-US")} to your stash (${state.loot.length}/${Object.keys(LOOT).length})`,
   });
-  if (state.loot.length >= Object.keys(LOOT).length) unlock("looter");
+  if (state.loot.length >= Object.keys(LOOT).length) {
+    unlock("looter");
+    // a new round drops in somewhere else a few minutes later
+    save({ ...state, lootBack: Date.now() + 4 * 60 * 1000 });
+  }
+}
+
+// Called every so often: brings the loot back once its timer is up
+export function respawnLoot() {
+  load();
+  if (!state.lootBack || Date.now() < state.lootBack) return;
+  save({ ...state, loot: [], lootBack: 0, lootRound: state.lootRound + 1 });
+  popup({
+    kind: "notify",
+    app: "Loot",
+    text: "Fresh loot just dropped somewhere in the city",
+  });
 }
 
 // The real goal of the site: pays a big bonus the first time

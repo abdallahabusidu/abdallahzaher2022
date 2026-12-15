@@ -23,6 +23,7 @@ import {
   COLLECTIBLES,
   findCollectible,
   findLoot,
+  respawnLoot,
   LOOT,
   type LootId,
   onPopup,
@@ -312,6 +313,19 @@ export function LootLayer() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [asPath]);
   const [grabbed, setGrabbed] = useState<string[]>([]);
+  // check for a new round of loot every 20 s
+  useEffect(() => {
+    respawnLoot();
+    const id = setInterval(respawnLoot, 20000);
+    return () => clearInterval(id);
+  }, []);
+  // a new round clears what was grabbed and moves every piece
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!p.loot.length) setGrabbed([]);
+  }, [p.loot.length]);
+  const shift = (i: number, span: number) =>
+    p.lootRound ? (((p.lootRound * 37 + i * 53) % 100) / 100 - 0.5) * span : 0;
   return (
     <>
       {spots.map((sp, i) => {
@@ -323,7 +337,10 @@ export function LootLayer() {
           <button
             key={sp.id}
             className={`${s.loot} ${grabbed.includes(sp.id) ? s.lootGrabbed : ""}`}
-            style={{ left: `${sp.x}%`, top: `${sp.y}%` }}
+            style={{
+              left: `${Math.min(94, Math.max(6, sp.x + shift(i, 60)))}%`,
+              top: `${Math.min(90, Math.max(1, sp.y + shift(i + 3, 40)))}%`,
+            }}
             onClick={() => {
               if (grabbed.includes(sp.id)) return;
               sfx.cheat();
