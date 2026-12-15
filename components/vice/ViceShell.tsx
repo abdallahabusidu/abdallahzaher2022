@@ -28,7 +28,6 @@ import {
   GamePopups,
   LocationTitle,
   PhoneScreen,
-  PhotoMode,
   SkillWheel,
 } from "./Hud";
 import { countCheat, earn, popup, unlock } from "./progress";
@@ -651,7 +650,6 @@ function MoneyHud() {
 
 // Contact as an in-game phone with apps that open inside it
 export function ViceContact() {
-  const [photo, setPhoto] = useState(false);
   return (
     <section className={s.contact} id="contact" aria-labelledby="contact-title">
       <div>
@@ -663,8 +661,7 @@ export function ViceContact() {
           © {new Date().getFullYear()} Abdallah Zaher <Cassette id="contact" />
         </p>
       </div>
-      <PhoneScreen openCamera={() => setPhoto(true)} />
-      {photo && <PhotoMode close={() => setPhoto(false)} />}
+      <PhoneScreen />
     </section>
   );
 }

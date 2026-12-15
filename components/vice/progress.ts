@@ -28,7 +28,6 @@ export const ACHIEVEMENTS = {
   nightOwl: ["Night Owl", "Visited after midnight"],
   map: ["Navigator", "Set a waypoint on the map"],
   phone: ["Always Online", "Opened an app on the phone"],
-  photo: ["Photographer", "Saved a photo"],
   skills: ["Loadout", "Picked a skill from the wheel"],
 } as const;
 export type AchievementId = keyof typeof ACHIEVEMENTS;

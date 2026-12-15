@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   BarChart3,
   Briefcase,
-  Camera,
   ChevronLeft,
   Code,
   Heart,
@@ -234,71 +233,6 @@ export function SkillWheel({ close }: { close: () => void }) {
   );
 }
 
-// ---------- Photo mode: filter the key art and save it as a wallpaper
-const FILTERS: [string, string][] = [
-  ["Vivid", "saturate(1.4) contrast(1.1)"],
-  ["Sunset", "sepia(0.35) saturate(1.6) hue-rotate(-15deg)"],
-  ["Noir", "grayscale(1) contrast(1.3)"],
-  ["VHS", "saturate(1.8) hue-rotate(20deg) blur(0.6px)"],
-];
-export function PhotoMode({ close }: { close: () => void }) {
-  const [f, setF] = useState(0);
-  useEffect(() => {
-    const key = (e: KeyboardEvent) => e.key === "Escape" && close();
-    addEventListener("keydown", key);
-    return () => removeEventListener("keydown", key);
-  }, [close]);
-  const save = () => {
-    const img = new Image();
-    img.src = "/art/hero-world.webp";
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = img.width;
-      c.height = img.height;
-      const ctx = c.getContext("2d")!;
-      ctx.filter = FILTERS[f][1];
-      ctx.drawImage(img, 0, 0);
-      ctx.filter = "none";
-      ctx.fillStyle = "#fff";
-      ctx.font = `${Math.round(c.width / 28)}px Impact, sans-serif`;
-      ctx.fillText("ABDALLAH ZAHER · DUBAI", c.width * 0.04, c.height * 0.93);
-      const a = document.createElement("a");
-      a.download = "abdallah-zaher-dubai.png";
-      a.href = c.toDataURL("image/png");
-      a.click();
-      unlock("photo");
-    };
-  };
-  return (
-    <div
-      className={s.photoMode}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Photo mode"
-    >
-      <img
-        src="/art/hero-world.webp"
-        alt=""
-        style={{ filter: FILTERS[f][1] }}
-      />
-      <p className={s.photoStamp}>Abdallah Zaher · Dubai</p>
-      <div className={s.photoBar}>
-        {FILTERS.map(([name], i) => (
-          <button key={name} aria-pressed={f === i} onClick={() => setF(i)}>
-            {name}
-          </button>
-        ))}
-        <button className={s.photoSave} onClick={save}>
-          <Camera size={16} /> Save
-        </button>
-        <button onClick={close} aria-label="Close photo mode" autoFocus>
-          <X size={16} />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 // ---------- Hidden cassettes, one per area of the site
 export function Cassette({ id }: { id: string }) {
   const p = useProgress();
@@ -364,7 +298,7 @@ function useDubaiTime() {
   return t;
 }
 
-export function PhoneScreen({ openCamera }: { openCamera: () => void }) {
+export function PhoneScreen() {
   const w = useWallet();
   const time = useDubaiTime();
   const [app, setApp] = useState<App | null>(null);
@@ -409,14 +343,6 @@ export function PhoneScreen({ openCamera }: { openCamera: () => void }) {
                 </button>
               </li>
             ))}
-            <li>
-              <button onClick={openCamera}>
-                <i aria-hidden="true">
-                  <Camera size={34} strokeWidth={2.6} />
-                </i>
-                Camera
-              </button>
-            </li>
             {LINKS.map(({ name, icon: Icon, href }) => (
               <li key={name}>
                 <a href={href}>
