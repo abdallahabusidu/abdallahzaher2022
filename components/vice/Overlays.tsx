@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { STATIONS, sfx, stationIndex, tuneTo } from "./sound";
-import { earn, unlock } from "./progress";
+import { earn, madeContact, unlock } from "./progress";
+import { money } from "./money";
 import s from "../../styles/Vice.module.css";
 
 type Work = (typeof featuredWork)[number];
@@ -329,6 +330,9 @@ export function TalkForm({
   close: () => void;
 }) {
   useEscape(close);
+  const [sent, setSent] = useState<{ name: string; first: boolean } | null>(
+    null,
+  );
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<
@@ -355,8 +359,37 @@ export function TalkForm({
       "_blank",
       "noopener,noreferrer",
     );
-    close();
+    sfx.cheat();
+    setSent({ name: f.name.split(" ")[0], first: madeContact() });
   };
+  if (sent)
+    return (
+      <div
+        className={s.contactMade}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="made-title"
+      >
+        <div className={s.bills} aria-hidden="true">
+          {Array.from({ length: 18 }, (_, i) => (
+            <i key={i} style={{ ["--i" as string]: i }}>
+              $
+            </i>
+          ))}
+        </div>
+        <p className={s.eyebrow}>Mission complete</p>
+        <h2 id="made-title">Contact made</h2>
+        <p>
+          Nice one, {sent.name}. Your message is on its way to Abdallah&apos;s
+          phone. Expect a reply soon.
+        </p>
+        {sent.first && <b>+{money(100000)}</b>}
+        <small>Wanted level cleared · Respect maxed</small>
+        <button className={s.primary} onClick={close} autoFocus>
+          Back to the city <ArrowUpRight size={16} />
+        </button>
+      </div>
+    );
   return (
     <div
       className={`${s.pause} ${s.talk}`}

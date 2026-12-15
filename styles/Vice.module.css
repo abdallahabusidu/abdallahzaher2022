@@ -3389,3 +3389,96 @@
     grid-template-columns: 1fr;
   }
 }
+/* Contact made: the finale after a WhatsApp message */
+.contactMade {
+  position: fixed;
+  inset: 0;
+  z-index: 240;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  overflow: hidden;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(18, 60, 34, 0.95),
+    rgba(8, 4, 16, 0.97) 70%
+  );
+  animation: bustedIn 0.35s ease-out;
+}
+.contactMade h2 {
+  margin: 0;
+  color: #25d366;
+  font:
+    400 clamp(60px, 11vw, 150px) / 0.9 var(--display),
+    Impact,
+    sans-serif;
+  text-transform: uppercase;
+  text-shadow:
+    0 5px 0 #0b5c2b,
+    0 0 50px rgba(37, 211, 102, 0.55);
+  animation: madePop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.contactMade > p:not(.eyebrow) {
+  max-width: 460px;
+  margin: 0;
+  font-size: 18px;
+  color: #ecebf5;
+}
+.contactMade > b {
+  color: #4ade80;
+  font:
+    400 52px/1 var(--display),
+    Impact,
+    sans-serif;
+}
+.contactMade small {
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #ffbe5c;
+}
+.contactMade .primary {
+  margin-top: 10px;
+}
+.bills {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.bills i {
+  position: absolute;
+  top: -60px;
+  left: calc(var(--i) * 5.6%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 24px;
+  font: 800 14px/1 sans-serif;
+  font-style: normal;
+  color: #0b5c2b;
+  background: linear-gradient(135deg, #8ee6a8, #3fbf6b);
+  border: 2px solid #1d7a3f;
+  border-radius: 4px;
+  animation: billFall calc(2.6s + var(--i) * 0.13s) linear
+    calc(var(--i) * -0.37s) infinite;
+}
+@keyframes billFall {
+  to {
+    transform: translateY(110vh) rotate(calc(var(--i) * 47deg + 200deg));
+  }
+}
+@keyframes madePop {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bills {
+    display: none;
+  }
+}

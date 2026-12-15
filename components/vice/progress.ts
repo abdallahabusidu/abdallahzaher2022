@@ -29,6 +29,7 @@ export const ACHIEVEMENTS = {
   map: ["Navigator", "Set a waypoint on the map"],
   phone: ["Always Online", "Opened an app on the phone"],
   skills: ["Loadout", "Picked a skill from the wheel"],
+  contact: ["Made Contact", "Sent Abdallah a message"],
 } as const;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export const COLLECTIBLES = [
@@ -89,6 +90,18 @@ export function unlock(id: AchievementId) {
   save({ ...state, achievements: [...state.achievements, id] });
   const [title, detail] = ACHIEVEMENTS[id];
   popup({ kind: "achievement", title, detail });
+}
+
+// The real goal of the site: pays a big bonus the first time
+export function madeContact() {
+  load();
+  const first = !state.achievements.includes("contact");
+  if (first) {
+    addMoney("bank", 100000);
+    save({ ...state, earned: state.earned + 100000 });
+  }
+  unlock("contact");
+  return first;
 }
 
 // Counts once per mission; pays into the bank
