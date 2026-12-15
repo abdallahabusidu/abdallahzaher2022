@@ -28,6 +28,7 @@ import {
   type Popup,
 } from "./progress";
 import { sfx } from "./sound";
+import { openTalk } from "./Overlays";
 import s from "../../styles/Vice.module.css";
 
 const EMAIL = "abdallahabusidu@gmail.com";
@@ -421,14 +422,9 @@ function Messages() {
         ))}
         {shown < THREAD.length && <li className={s.typing}>• • •</li>}
       </ul>
-      <a
-        className={s.appCta}
-        href={WHATSAPP}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
+      <button className={s.appCta} onClick={() => openTalk()}>
         Reply on WhatsApp
-      </a>
+      </button>
     </>
   );
 }

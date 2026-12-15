@@ -19,7 +19,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { setSound, sfx, soundOn } from "./sound";
-import { RadioWheel } from "./Overlays";
+import { RadioWheel, TalkForm, openTalk } from "./Overlays";
 import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
 import Collage from "./Collage";
 import {
@@ -398,6 +398,12 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   // Radio: switching stations also turns the sound on
   const [radioOpen, setRadioOpen] = useState(false);
+  const [talk, setTalk] = useState<string | null>(null);
+  useEffect(() => {
+    const open = (e: Event) => setTalk((e as CustomEvent<string>).detail);
+    addEventListener("vice-talk", open);
+    return () => removeEventListener("vice-talk", open);
+  }, []);
   const setRadio = async (next: boolean) => {
     await setSound(next);
     setSoundState(next);
@@ -529,9 +535,9 @@ export default function ViceShell({ children, page, motion }: Props) {
           >
             FM
           </button>
-          <a className={s.navCta} href={`mailto:${EMAIL}`}>
+          <button className={s.navCta} onClick={() => openTalk()}>
             Let’s talk
-          </a>
+          </button>
         </nav>
       </header>
 
@@ -570,6 +576,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       {wheel && <SkillWheel close={() => setWheel(false)} />}
       {chase && <Chase done={endChase} />}
 
+      {talk !== null && <TalkForm about={talk} close={() => setTalk(null)} />}
       {radioOpen && (
         <RadioWheel
           on={sound}
@@ -592,9 +599,16 @@ export default function ViceShell({ children, page, motion }: Props) {
             mission, so you&apos;re clearly interested. Time to talk.
           </p>
           <div className={s.actions}>
-            <a className={s.primary} href={`mailto:${EMAIL}`} autoFocus>
+            <button
+              className={s.primary}
+              autoFocus
+              onClick={() => {
+                setBusted(false);
+                openTalk();
+              }}
+            >
               Let&apos;s talk <ArrowUpRight size={16} />
-            </a>
+            </button>
             <button className={s.secondary} onClick={() => setBusted(false)}>
               Keep looking
             </button>

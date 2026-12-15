@@ -305,3 +305,136 @@ export function RadioWheel({
     </div>
   );
 }
+
+// "Let's talk": a short brief that opens WhatsApp with the message filled in
+const WA_NUMBER = "971527759096";
+const TALK_TYPES = [
+  "Mobile app",
+  "Web app / dashboard",
+  "AI product",
+  "Full-time role",
+  "Freelance / contract",
+  "Something else",
+];
+const BUDGETS = ["Not sure yet", "< $5k", "$5k – $15k", "$15k – $50k", "$50k+"];
+
+export const openTalk = (about = "") =>
+  dispatchEvent(new CustomEvent("vice-talk", { detail: about }));
+
+export function TalkForm({
+  about,
+  close,
+}: {
+  about: string;
+  close: () => void;
+}) {
+  useEscape(close);
+  const send = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<
+      string,
+      string
+    >;
+    const details = [
+      `*Name:* ${f.name}`,
+      f.company && `*Company:* ${f.company}`,
+      f.role && `*Role:* ${f.role}`,
+      f.email && `*Email:* ${f.email}`,
+      `*Looking for:* ${f.type}`,
+      f.budget && `*Budget:* ${f.budget}`,
+      f.timeline && `*Timeline:* ${f.timeline}`,
+      about && `*About:* ${about}`,
+    ].filter(Boolean);
+    const text = [
+      "Hi Abdallah, I found you through your portfolio.",
+      details.join("\n"),
+      f.message,
+    ].join("\n\n");
+    window.open(
+      `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+    close();
+  };
+  return (
+    <div
+      className={`${s.pause} ${s.talk}`}
+      data-lenis-prevent
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="talk-title"
+    >
+      <div className={s.pauseHead}>
+        <p className={s.eyebrow}>New contact · WhatsApp</p>
+        <button className={s.close} onClick={close} aria-label="Close">
+          <X size={22} />
+        </button>
+      </div>
+      <h2 id="talk-title">Let’s talk</h2>
+      <p className={s.talkLead}>
+        Fill this in and WhatsApp opens with your message ready. Just press
+        send.
+      </p>
+      <form className={s.talkForm} onSubmit={send}>
+        <label>
+          Your name *
+          <input name="name" required autoFocus autoComplete="name" />
+        </label>
+        <label>
+          Company
+          <input name="company" autoComplete="organization" />
+        </label>
+        <label>
+          Your role
+          <input name="role" placeholder="CTO, founder, recruiter…" />
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" />
+        </label>
+        <label>
+          Looking for *
+          <select
+            name="type"
+            required
+            defaultValue={about ? TALK_TYPES[0] : ""}
+          >
+            <option value="" disabled>
+              Choose one
+            </option>
+            {TALK_TYPES.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Budget
+          <select name="budget" defaultValue="">
+            <option value="">Skip</option>
+            {BUDGETS.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Timeline
+          <input name="timeline" placeholder="ASAP, next month, Q3…" />
+        </label>
+        <label className={s.talkWide}>
+          Message *
+          <textarea
+            name="message"
+            required
+            rows={4}
+            defaultValue={about ? `I'd like to talk about ${about}.` : ""}
+            placeholder="A few lines about the project or the role"
+          />
+        </label>
+        <button className={s.primary} type="submit">
+          Send on WhatsApp <ArrowUpRight size={16} />
+        </button>
+      </form>
+    </div>
+  );
+}

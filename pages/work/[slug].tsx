@@ -6,7 +6,6 @@ import { ArrowLeft, ArrowUpRight, Check } from "lucide-react";
 import { ALL_PROJECTS } from "../../data/projectsData";
 import { featuredWork } from "../../data/featuredWork";
 import ViceShell, {
-  EMAIL,
   ViceContact,
   useMotion,
 } from "../../components/vice/ViceShell";
@@ -16,6 +15,7 @@ import {
 } from "../../components/ProjectShowcase";
 import { projectStories } from "../../data/projectStories";
 import { passMission } from "../../components/vice/progress";
+import { openTalk } from "../../components/vice/Overlays";
 import { money } from "../../components/vice/money";
 import s from "../../styles/Neon.module.css";
 import v from "../../styles/Vice.module.css";
@@ -188,9 +188,12 @@ export default function Work({ slug }: { slug: string }) {
                 Visit {m.title} <ArrowUpRight size={16} />
               </a>
             )}
-            <a className={s.secondaryButton} href={`mailto:${EMAIL}`}>
+            <button
+              className={s.secondaryButton}
+              onClick={() => openTalk(m.title)}
+            >
               Discuss this work <ArrowUpRight size={16} />
-            </a>
+            </button>
           </div>
           <div className={s.nextProject}>
             <span>NEXT MISSION</span>
