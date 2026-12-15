@@ -571,3 +571,60 @@ export function TalkForm({
     </div>
   );
 }
+
+// Cheat book: every code with a button that types it for you
+const CHEAT_BOOK = [
+  ["WANTED", "Six stars, a wanted poster and a chase"],
+  ["CASH", "+$250,000 cash"],
+  ["BANK", "+$1,000,000 in the bank"],
+  ["STASH", "+$100,000 in the stash"],
+  ["RAIN", "Monsoon over the city (toggle)"],
+  ["NIGHT", "Midnight mode (toggle)"],
+  ["BOSS", "Boss mode (toggle)"],
+  ["GRAVITY", "Zero gravity (toggle)"],
+  ["DISCO", "Disco lights (toggle)"],
+] as const;
+
+export function CheatMenu({ close }: { close: () => void }) {
+  useEscape(close);
+  const run = (code: string) => {
+    close();
+    // the cheat listener reads keys, so type the code for the visitor
+    setTimeout(() => {
+      for (const key of code.toLowerCase())
+        dispatchEvent(new KeyboardEvent("keydown", { key }));
+    }, 250);
+  };
+  return (
+    <div className={s.cheatBackdrop} onClick={close}>
+      <div
+        className={s.cheatMenu}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cheat-title"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className={s.pauseHead}>
+          <p className={s.eyebrow} id="cheat-title">
+            Cheat codes
+          </p>
+          <button className={s.close} onClick={close} aria-label="Close">
+            <X size={20} />
+          </button>
+        </div>
+        <p className={s.cheatHint}>
+          Type a code anywhere on the site, or press Run.
+        </p>
+        <ul>
+          {CHEAT_BOOK.map(([code, what]) => (
+            <li key={code}>
+              <code>{code}</code>
+              <span>{what}</span>
+              <button onClick={() => run(code)}>Run</button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}

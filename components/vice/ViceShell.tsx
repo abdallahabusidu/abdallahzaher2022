@@ -11,6 +11,7 @@ import {
   Cctv,
   Crosshair,
   Fingerprint,
+  Gamepad2,
   Gem,
   Landmark,
   Shirt,
@@ -19,7 +20,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { setSound, sfx, soundOn } from "./sound";
-import { RadioWheel, TalkForm, openTalk } from "./Overlays";
+import { CheatMenu, RadioWheel, TalkForm, openTalk } from "./Overlays";
 import {
   addMoney,
   getWallet,
@@ -440,6 +441,7 @@ export default function ViceShell({ children, page, motion }: Props) {
   // Radio: switching stations also turns the sound on
   const [radioOpen, setRadioOpen] = useState(false);
   const [talk, setTalk] = useState<string | null>(null);
+  const [cheatBook, setCheatBook] = useState(false);
   useEffect(() => {
     const open = (e: Event) => setTalk((e as CustomEvent<string>).detail);
     addEventListener("vice-talk", open);
@@ -562,6 +564,14 @@ export default function ViceShell({ children, page, motion }: Props) {
             </span>
           </button>
           <button
+            className={s.radio}
+            onClick={() => setCheatBook(true)}
+            aria-label="Show cheat codes"
+            title="Cheat codes"
+          >
+            <Gamepad2 size={16} />
+          </button>
+          <button
             className={`${s.radio} ${s.wheelButton}`}
             onClick={() => setWheel(true)}
             aria-label="Open the skills wheel"
@@ -615,6 +625,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       <GamePopups />
       <LocationTitle />
       {wheel && <SkillWheel close={() => setWheel(false)} />}
+      {cheatBook && <CheatMenu close={() => setCheatBook(false)} />}
       {wantedIntro && <WantedIntro done={runFromCops} />}
       {forcedWanted && !wantedIntro && (
         <div className={s.pursuit} aria-hidden="true" />

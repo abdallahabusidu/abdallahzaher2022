@@ -3999,3 +3999,69 @@
     display: none;
   }
 }
+/* Cheat book */
+.cheatBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 3, 12, 0.6);
+  backdrop-filter: blur(6px);
+  animation: bustedIn 0.2s ease-out;
+}
+.cheatMenu {
+  width: min(520px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  color: #fff;
+  background: rgba(16, 8, 28, 0.95);
+  border: 1px solid rgba(255, 190, 92, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+.cheatHint {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.cheatMenu ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cheatMenu li {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+.cheatMenu code {
+  font:
+    400 18px/1 var(--display),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: #ffbe5c;
+}
+.cheatMenu span {
+  font-size: 14px;
+  color: #ecebf5;
+}
+.cheatMenu li button {
+  padding: 7px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #0b0612;
+  background: linear-gradient(90deg, #ffbe5c, #ff5fa2);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
