@@ -333,6 +333,22 @@ export function TalkForm({
   const [sent, setSent] = useState<{ name: string; first: boolean } | null>(
     null,
   );
+  // every note gets its own size, speed, spin and drift
+  const [bills] = useState(() =>
+    Array.from({ length: 60 }, () => {
+      const r = Math.random;
+      return {
+        left: `${r() * 100}%`,
+        scale: (0.55 + r() * 0.95).toFixed(2),
+        animationDuration: `${(1.8 + r() * 3.2).toFixed(2)}s`,
+        animationDelay: `${(-r() * 5).toFixed(2)}s`,
+        ["--spin" as string]: `${Math.round((r() - 0.5) * 1440)}deg`,
+        ["--drift" as string]: `${Math.round((r() - 0.5) * 320)}px`,
+        ["--tilt" as string]: `${Math.round(r() * 360)}deg`,
+        zIndex: r() < 0.25 ? 1 : -1,
+      } as React.CSSProperties;
+    }),
+  );
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<
@@ -371,8 +387,8 @@ export function TalkForm({
         aria-labelledby="made-title"
       >
         <div className={s.bills} aria-hidden="true">
-          {Array.from({ length: 18 }, (_, i) => (
-            <i key={i} style={{ ["--i" as string]: i }}>
+          {bills.map((b, i) => (
+            <i key={i} style={b}>
               $
             </i>
           ))}
