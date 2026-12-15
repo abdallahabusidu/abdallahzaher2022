@@ -17,7 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
-import { depositCash, money, useWallet } from "./money";
+import { addMoney, depositCash, money, useWallet } from "./money";
 import {
   ACHIEVEMENTS,
   COLLECTIBLES,
@@ -166,9 +166,14 @@ type Cop = {
   dead?: boolean;
 };
 const GOAL = 6;
+const LIVES = 3;
+const BOUNTY = 5000;
 export function Chase({ done }: { done: (escaped: boolean) => void }) {
-  const [left, setLeft] = useState(15);
+  const [left, setLeft] = useState(20);
   const [hits, setHits] = useState(0);
+  const [lives, setLives] = useState(LIVES);
+  const [hurt, setHurt] = useState(0);
+  const dead = useRef(new Set<number>());
   const [cops, setCops] = useState<Cop[]>([]);
   const [holes, setHoles] = useState<{ id: number; x: number; y: number }[]>(
     [],
@@ -183,7 +188,7 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
   }, []);
   // cops keep coming: up to three at once, each escapes after a moment
   useEffect(() => {
-    let t: ReturnType<typeof setTimeout>;
+    const timers: ReturnType<typeof setTimeout>[] = [];
     const spawn = () => {
       const kinds = ["car", "drone", "bike"] as const;
       const kind = kinds[Math.floor(Math.random() * 3)];
@@ -196,25 +201,27 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
         // cars come down one of four lanes from the horizon
         lane: [-0.9, -0.35, 0.35, 0.9][Math.floor(Math.random() * 4)],
       };
-      // wrecks stay until their explosion ends; live cops max out at three
-      setCops((c) => [
-        ...c.filter((x) => x.dead),
-        ...c.filter((x) => !x.dead).slice(-2),
-        cop,
-      ]);
-      setTimeout(
-        () => setCops((c) => c.filter((x) => x.id !== cop.id || x.dead)),
-        2600,
+      setCops((c) => [...c, cop]);
+      // a cop nobody shot reaches you: it rams (car, bike) or fires (drone)
+      const escape = setTimeout(
+        () => {
+          setCops((c) => c.filter((x) => x.id !== cop.id || x.dead));
+          if (dead.current.has(cop.id)) return;
+          sfx.boom();
+          setLives((l) => l - 1);
+          setHurt((n) => n + 1);
+        },
+        kind === "car" ? 3000 : 2600,
       );
-      t = setTimeout(spawn, 650 + Math.random() * 600);
+      timers.push(escape, setTimeout(spawn, 900 + Math.random() * 700));
     };
-    spawn();
-    return () => clearTimeout(t);
+    timers.push(setTimeout(spawn, 500));
+    return () => timers.forEach(clearTimeout);
   }, []);
   useEffect(() => {
     if (hits >= GOAL) done(true);
-    else if (left <= 0) done(false);
-  }, [hits, left, done]);
+    else if (left <= 0 || lives <= 0) done(false);
+  }, [hits, left, lives, done]);
   const fire = (e: React.PointerEvent) => {
     sfx.shot();
     aim.current?.animate([{ scale: 1.5 }, { scale: 1 }], {
@@ -227,6 +234,8 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
   };
   const hit = (cop: Cop) => {
     if (cop.dead) return;
+    dead.current.add(cop.id);
+    addMoney("cash", BOUNTY);
     sfx.boom();
     field.current?.animate(
       [
@@ -257,9 +266,17 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
         <p className={s.chaseHead}>
           <b>Take out the cops</b>
           <span>
-            {hits}/{GOAL} down · {left}s
+            {hits}/{GOAL} down · {left}s ·{" "}
+            <em aria-label={`${lives} lives left`}>
+              {"♥".repeat(Math.max(lives, 0))}
+              <s>{"♥".repeat(LIVES - Math.max(lives, 0))}</s>
+            </em>
           </span>
+          <small>Shoot them before they reach you · {money(BOUNTY)} each</small>
         </p>
+        {hurt > 0 && (
+          <i key={hurt} className={s.hurtFlash} aria-hidden="true" />
+        )}
         {cops.map((c) => (
           <button
             key={c.id}
@@ -288,6 +305,7 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
                 <i />
                 <i />
                 <b>BOOM</b>
+                <em>+{money(BOUNTY)}</em>
               </span>
             )}
           </button>
