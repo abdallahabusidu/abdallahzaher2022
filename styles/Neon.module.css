@@ -1150,3 +1150,53 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Readability over the painted background: frosted panels only behind
+   text blocks, so the art still shows everywhere else */
+.caseHeading,
+.caseStory,
+.caseColumns > div,
+.privateNote {
+  padding: 28px 32px;
+  background: rgba(14, 7, 26, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+}
+.caseHeading {
+  margin-top: 24px;
+}
+.caseColumns {
+  gap: 20px;
+}
+.caseLead,
+.caseStory p,
+.caseColumns p,
+.caseColumns li {
+  color: #ecebf5;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.backLink,
+.nextProject {
+  padding: 8px 14px;
+  background: rgba(14, 7, 26, 0.6);
+  border-radius: 999px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.nextProject {
+  padding: 18px 24px;
+  border-radius: 20px;
+}
+@media (max-width: 800px) {
+  .caseHeading,
+  .caseStory,
+  .caseColumns > div,
+  .privateNote {
+    padding: 22px 20px;
+  }
+  .caseColumns {
+    grid-template-columns: 1fr;
+  }
+}
