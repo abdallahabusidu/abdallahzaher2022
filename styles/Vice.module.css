@@ -4065,3 +4065,236 @@
   border-radius: 999px;
   cursor: pointer;
 }
+/* Chase as a shooting gallery: crosshair, cop vehicles, explosions */
+.chase {
+  cursor: none;
+  user-select: none;
+  touch-action: none;
+}
+.chaseHead {
+  pointer-events: none;
+}
+.crosshair {
+  position: fixed;
+  left: -32px;
+  top: -32px;
+  z-index: 5;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  translate: 50vw 50vh;
+}
+.crosshair svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ff3b4f;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(255, 59, 79, 0.9));
+}
+@media (hover: none) {
+  .crosshair {
+    display: none;
+  }
+}
+.cop {
+  position: absolute;
+  z-index: 2;
+  width: clamp(120px, 14vw, 200px);
+  padding: 0;
+  background: none;
+  border: 0;
+  translate: -50% -50%;
+  cursor: none;
+}
+.cop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+/* cars and bikes drive across, drones drop in and hover */
+.cop_car,
+.cop_bike {
+  animation: copDrive 2.6s linear forwards;
+}
+.cop_bike img {
+  transform: scaleX(calc(var(--dir) * -1));
+}
+.cop_drone {
+  width: clamp(90px, 10vw, 140px);
+  animation: copHover 2.6s ease-in-out forwards;
+}
+@keyframes copDrive {
+  from {
+    transform: translateX(calc(var(--dir) * -30vw));
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(calc(var(--dir) * 30vw));
+    opacity: 0;
+  }
+}
+@keyframes copHover {
+  0% {
+    transform: translateY(-40vh);
+  }
+  20% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translate(-14px, 8px);
+  }
+  60% {
+    transform: translate(14px, -6px);
+  }
+  85% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40vh);
+    opacity: 0;
+  }
+}
+/* a hit: the vehicle freezes, flashes white and burns away */
+.cop.copDead {
+  pointer-events: none;
+  animation-play-state: paused;
+}
+.copDead img {
+  animation: copBurn 0.9s ease-out forwards;
+}
+@keyframes copBurn {
+  0% {
+    filter: brightness(4) saturate(0);
+  }
+  30% {
+    filter: brightness(0.4) sepia(1) hue-rotate(-30deg);
+    transform: rotate(-8deg) translateY(-14px);
+  }
+  100% {
+    filter: brightness(0.1);
+    transform: rotate(14deg) translateY(30px) scale(0.7);
+    opacity: 0;
+  }
+}
+.explosion {
+  position: absolute;
+  inset: -30%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.explosion i {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff7c2 0 15%,
+    #ffbe3c 30%,
+    #ff4d1f 55%,
+    rgba(60, 20, 20, 0.6) 70%,
+    transparent 72%
+  );
+  animation: boomBall 0.8s ease-out forwards;
+}
+.explosion i:nth-child(2) {
+  left: 10%;
+  top: 20%;
+  width: 40%;
+  animation-delay: 0.08s;
+}
+.explosion i:nth-child(3) {
+  right: 8%;
+  bottom: 18%;
+  width: 45%;
+  animation-delay: 0.15s;
+}
+.explosion b {
+  position: relative;
+  font:
+    400 clamp(28px, 3.4vw, 48px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  color: #ffe066;
+  text-shadow:
+    0 3px 0 #b3122a,
+    0 0 20px rgba(255, 120, 40, 0.9);
+  animation: boomWord 0.8s cubic-bezier(0.2, 1.8, 0.4, 1) forwards;
+}
+@keyframes boomBall {
+  from {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes boomWord {
+  from {
+    transform: scale(0) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(6deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 0;
+  }
+}
+.bulletHole {
+  position: fixed;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #0b0612 30%,
+    rgba(40, 30, 40, 0.8) 45%,
+    rgba(255, 255, 255, 0.35) 55%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: holeFade 1.6s ease-in forwards;
+}
+@keyframes holeFade {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.chaseShake {
+  animation: screenShake 0.3s ease-out;
+}
+@keyframes screenShake {
+  20% {
+    transform: translate(-8px, 5px);
+  }
+  40% {
+    transform: translate(7px, -6px);
+  }
+  60% {
+    transform: translate(-5px, 3px);
+  }
+  80% {
+    transform: translate(3px, -2px);
+  }
+}

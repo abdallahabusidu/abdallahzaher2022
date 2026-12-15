@@ -79,7 +79,7 @@ const TIPS = [
   "Tip: short on cash? Type CASH, BANK or STASH.",
   "Tip: try GRAVITY or DISCO. Nobody will know.",
   "Tip: five hidden cassettes are scattered around the city.",
-  "Tip: six stars starts a chase. Hit the markers to get away.",
+  "Tip: six stars starts a chase. Take out six cops to get away.",
   "Tip: loot is hidden around the city. Gold, watches, even car keys.",
   "Tip: feeling brave? Type WANTED.",
   "Tip: the phone's Stats app shows how much of the site you've completed.",

@@ -155,40 +155,152 @@ export function LocationTitle() {
   ) : null;
 }
 
-// ---------- Six-star chase: tap three getaway markers before the timer runs out
+// ---------- Six-star chase: shoot six police vehicles before the timer runs out
+type Cop = {
+  id: number;
+  kind: "car" | "drone" | "bike";
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  dead?: boolean;
+};
+const GOAL = 6;
 export function Chase({ done }: { done: (escaped: boolean) => void }) {
-  const [left, setLeft] = useState(10);
+  const [left, setLeft] = useState(15);
   const [hits, setHits] = useState(0);
-  const [spot, setSpot] = useState([50, 50]);
-  const move = () =>
-    setSpot([12 + Math.random() * 76, 22 + Math.random() * 60]);
+  const [cops, setCops] = useState<Cop[]>([]);
+  const [holes, setHoles] = useState<{ id: number; x: number; y: number }[]>(
+    [],
+  );
+  const aim = useRef<HTMLDivElement>(null);
+  const shots = useRef(0);
+  const field = useRef<HTMLDivElement>(null);
+  // the clock
   useEffect(() => {
     const id = setInterval(() => setLeft((l) => l - 1), 1000);
     return () => clearInterval(id);
   }, []);
+  // cops keep coming: up to three at once, each escapes after a moment
   useEffect(() => {
-    if (hits >= 3) done(true);
+    let t: ReturnType<typeof setTimeout>;
+    const spawn = () => {
+      const kinds = ["car", "drone", "bike"] as const;
+      const kind = kinds[Math.floor(Math.random() * 3)];
+      const cop: Cop = {
+        id: Math.random(),
+        kind,
+        x: 10 + Math.random() * 80,
+        y: kind === "drone" ? 22 + Math.random() * 30 : 50 + Math.random() * 32,
+        dir: Math.random() < 0.5 ? 1 : -1,
+      };
+      // wrecks stay until their explosion ends; live cops max out at three
+      setCops((c) => [
+        ...c.filter((x) => x.dead),
+        ...c.filter((x) => !x.dead).slice(-2),
+        cop,
+      ]);
+      setTimeout(
+        () => setCops((c) => c.filter((x) => x.id !== cop.id || x.dead)),
+        2600,
+      );
+      t = setTimeout(spawn, 650 + Math.random() * 600);
+    };
+    spawn();
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (hits >= GOAL) done(true);
     else if (left <= 0) done(false);
   }, [hits, left, done]);
+  const fire = (e: React.PointerEvent) => {
+    sfx.shot();
+    aim.current?.animate([{ scale: 1.5 }, { scale: 1 }], {
+      duration: 160,
+      easing: "ease-out",
+    });
+    const id = ++shots.current;
+    setHoles((h) => [...h.slice(-12), { id, x: e.clientX, y: e.clientY }]);
+    setTimeout(() => setHoles((h) => h.filter((x) => x.id !== id)), 1600);
+  };
+  const hit = (cop: Cop) => {
+    if (cop.dead) return;
+    sfx.boom();
+    field.current?.animate(
+      [
+        { translate: "-8px 5px" },
+        { translate: "7px -6px" },
+        { translate: "-4px 3px" },
+        { translate: "0 0" },
+      ],
+      { duration: 300, easing: "ease-out" },
+    );
+    setHits((h) => h + 1);
+    setCops((c) => c.map((x) => (x.id === cop.id ? { ...x, dead: true } : x)));
+    setTimeout(() => setCops((c) => c.filter((x) => x.id !== cop.id)), 900);
+  };
   return (
-    <div className={s.chase} role="dialog" aria-modal="true" aria-label="Chase">
-      <p className={s.chaseHead}>
-        <b>Lose the cops</b>
-        <span>
-          Hit the getaway markers · {hits}/3 · {left}s
-        </span>
-      </p>
-      <button
-        className={s.getaway}
-        style={{ left: `${spot[0]}%`, top: `${spot[1]}%` }}
-        onClick={() => {
-          sfx.click();
-          setHits((h) => h + 1);
-          move();
-        }}
-        aria-label="Getaway marker"
-        autoFocus
-      />
+    <div
+      className={s.chase}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chase"
+      onPointerDown={fire}
+      onPointerMove={(e) => {
+        if (aim.current)
+          aim.current.style.translate = `${e.clientX}px ${e.clientY}px`;
+      }}
+    >
+      <div ref={field}>
+        <p className={s.chaseHead}>
+          <b>Take out the cops</b>
+          <span>
+            {hits}/{GOAL} down · {left}s
+          </span>
+        </p>
+        {cops.map((c) => (
+          <button
+            key={c.id}
+            className={`${s.cop} ${s[`cop_${c.kind}`]} ${c.dead ? s.copDead : ""}`}
+            style={{
+              left: `${c.x}%`,
+              top: `${c.y}%`,
+              ["--dir" as string]: c.dir,
+            }}
+            onPointerDown={(e) => {
+              fire(e);
+              e.stopPropagation();
+              hit(c);
+            }}
+            aria-label={`Police ${c.kind}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/wanted/${c.kind}.webp`} alt="" draggable={false} />
+            {c.dead && (
+              <span className={s.explosion} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <b>BOOM</b>
+              </span>
+            )}
+          </button>
+        ))}
+        {holes.map((h) => (
+          <i
+            key={h.id}
+            className={s.bulletHole}
+            style={{ left: h.x, top: h.y }}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+      <div ref={aim} className={s.crosshair} aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="20" />
+          <circle cx="32" cy="32" r="2.5" />
+          <path d="M32 2v16M32 46v16M2 32h16M46 32h16" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -289,12 +401,7 @@ export function WantedIntro({ done }: { done: () => void }) {
     };
   }, [done]);
   return (
-    <div
-      className={s.wantedIntro}
-      role="alert"
-      aria-label="Wanted: six stars"
-      onClick={done}
-    >
+    <div className={s.wantedIntro} role="alert" aria-label="Wanted: six stars">
       <div className={s.sirenLights} aria-hidden="true" />
       <div className={s.wantedStars} aria-hidden="true">
         {Array.from({ length: 6 }, (_, i) => (
@@ -317,7 +424,6 @@ export function WantedIntro({ done }: { done: () => void }) {
       <p className={s.bulletin}>
         <span>{BULLETINS.join("   ·   ")}</span>
       </p>
-      <small className={s.wantedSkip}>Click to run</small>
     </div>
   );
 }
