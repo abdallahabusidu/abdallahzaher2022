@@ -327,7 +327,7 @@ export default function ViceShell({ children, page, motion }: Props) {
           if (!document.hidden) cityEvent();
           next();
         },
-        40000 + Math.random() * 45000,
+        15000 + Math.random() * 15000,
       );
     };
     next();
