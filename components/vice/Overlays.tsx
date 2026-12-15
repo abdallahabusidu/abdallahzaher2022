@@ -333,6 +333,16 @@ export function TalkForm({
   const [sent, setSent] = useState<{ name: string; first: boolean } | null>(
     null,
   );
+  // "Back to the city": the screen irises shut on the button, then closes
+  const [leaving, setLeaving] = useState<{ x: number; y: number } | null>(null);
+  const leave = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (leaving) return;
+    setLeaving({ x: e.clientX, y: e.clientY });
+    sfx.whoosh();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(close, reduce ? 0 : 1000);
+  };
   // a click anywhere on the finale blows up a wad of cash
   const [bursts, setBursts] = useState<
     { id: number; x: number; y: number; notes: React.CSSProperties[] }[]
@@ -404,8 +414,16 @@ export function TalkForm({
   if (sent)
     return (
       <div
-        className={s.contactMade}
-        onPointerDown={boom}
+        className={`${s.contactMade} ${leaving ? s.leaving : ""}`}
+        style={
+          leaving
+            ? ({
+                ["--ox" as string]: `${leaving.x}px`,
+                ["--oy" as string]: `${leaving.y}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
+        onPointerDown={(e) => !leaving && boom(e)}
         role="dialog"
         aria-modal="true"
         aria-labelledby="made-title"
@@ -440,7 +458,12 @@ export function TalkForm({
         </p>
         {sent.first && <b>+{money(100000)}</b>}
         <small>Wanted level cleared · Respect maxed</small>
-        <button className={s.primary} onClick={close} autoFocus>
+        <button
+          className={s.primary}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={leave}
+          autoFocus
+        >
           Back to the city <ArrowUpRight size={16} />
         </button>
       </div>

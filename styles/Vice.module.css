@@ -3540,3 +3540,52 @@
     opacity: 0;
   }
 }
+/* Back to the city: text flies off, the screen irises shut on the button */
+.contactMade.leaving {
+  pointer-events: none;
+  animation: irisOut 1s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.contactMade.leaving > :not(.bills):not(.burst) {
+  animation: flyOff 0.5s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+}
+.contactMade.leaving > h2 {
+  animation-delay: 0.05s;
+}
+.contactMade.leaving::after {
+  content: "";
+  position: fixed;
+  left: var(--ox);
+  top: var(--oy);
+  width: 40px;
+  height: 40px;
+  margin: -20px;
+  border-radius: 50%;
+  border: 4px solid #25d366;
+  animation: irisRing 1s ease-out forwards;
+}
+@keyframes irisOut {
+  0%,
+  35% {
+    clip-path: circle(150% at var(--ox) var(--oy));
+  }
+  to {
+    clip-path: circle(0 at var(--ox) var(--oy));
+  }
+}
+@keyframes flyOff {
+  to {
+    transform: translateY(-40px) scale(1.15);
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes irisRing {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(40);
+    opacity: 0;
+  }
+}
