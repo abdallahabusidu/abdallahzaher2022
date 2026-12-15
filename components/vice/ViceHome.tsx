@@ -274,6 +274,8 @@ export default function ViceHome() {
               <img
                 className={s.skyline}
                 src="/art/skyline.webp"
+                srcSet="/art/skyline-m.webp 1280w, /art/skyline.webp 2400w"
+                sizes="100vw"
                 alt="Painted Dubai skyline with Burj Khalifa and Burj Al Arab"
               />
             </div>

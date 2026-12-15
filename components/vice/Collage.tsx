@@ -104,7 +104,14 @@ export default function Collage() {
             clipPath: `polygon(${p.clip[0]}% 0, 100% ${p.clip[1]}%, ${100 - p.clip[2]}% 100%, 0 ${100 - p.clip[3]}%)`,
           }}
         >
-          <img src={p.src} alt={p.alt} loading="lazy" />
+          <img
+            src={p.src}
+            srcSet={`${p.src.replace(".webp", "-m.webp")} 640w, ${p.src} 1200w`}
+            sizes="(max-width: 768px) 50vw, 30vw"
+            alt={p.alt}
+            loading="lazy"
+            decoding="async"
+          />
           <figcaption>{p.title}</figcaption>
         </figure>
       ))}
