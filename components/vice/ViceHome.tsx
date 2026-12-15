@@ -9,6 +9,7 @@ import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
 import { sfx } from "./sound";
 import { POSTCARDS } from "./Collage";
 import { CityMap, PauseMenu } from "./Overlays";
+import { Cassette } from "./Hud";
 import s from "../../styles/Vice.module.css";
 
 const STACK = [
@@ -317,7 +318,7 @@ export default function ViceHome() {
             </div>
             <p className={`${s.subtitle} ${s.heroFade}`}>
               <b>Abdallah:</b> Bring me the big idea. I&apos;ll build it and
-              ship it.
+              ship it. <Cassette id="hero" />
             </p>
           </div>
         </section>
@@ -338,7 +339,7 @@ export default function ViceHome() {
           aria-labelledby="missions-title"
         >
           <h2 id="missions-title" className={s.bigTitle}>
-            Missions
+            Missions <Cassette id="missions" />
           </h2>
           {featuredWork.map((w, i) => (
             <Fragment key={w.slug}>
@@ -397,7 +398,7 @@ export default function ViceHome() {
           aria-labelledby="postcards-title"
         >
           <h2 id="postcards-title" className={s.bigTitle}>
-            Many faces of Zaher
+            Many faces of Zaher <Cassette id="postcards" />
           </h2>
           <div className={s.postcards}>
             {POSTCARDS.map((p, i) => (
@@ -419,7 +420,7 @@ export default function ViceHome() {
 
         <section id="story" className={s.section} aria-labelledby="story-title">
           <h2 id="story-title" className={s.bigTitle}>
-            The rap sheet
+            The rap sheet <Cassette id="story" />
           </h2>
           <div className={s.rapSheet}>
             <figure className={s.mugshot}>

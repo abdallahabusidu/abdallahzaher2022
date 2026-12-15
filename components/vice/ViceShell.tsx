@@ -7,16 +7,12 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import {
   ArrowUpRight,
-  Briefcase,
   Car,
   Cctv,
-  Code,
+  Crosshair,
+  Fingerprint,
   Gem,
   Landmark,
-  Mail,
-  MessageCircle,
-  Phone,
-  Play,
   Shirt,
   User,
   Users,
@@ -26,6 +22,16 @@ import { setSound, sfx, soundOn } from "./sound";
 import { RadioWheel } from "./Overlays";
 import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
 import Collage from "./Collage";
+import {
+  Cassette,
+  Chase,
+  GamePopups,
+  LocationTitle,
+  PhoneScreen,
+  PhotoMode,
+  SkillWheel,
+} from "./Hud";
+import { countCheat, earn, popup, unlock } from "./progress";
 import s from "../../styles/Vice.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -63,6 +69,10 @@ const TIPS = [
   "Tip: a clear brief is the fastest car in the city.",
   "Tip: type RAIN, NIGHT or BOSS anywhere on the site.",
   "Tip: short on cash? Type CASH, BANK or STASH.",
+  "Tip: try GRAVITY or DISCO. Nobody will know.",
+  "Tip: five hidden cassettes are scattered around the city.",
+  "Tip: six stars starts a chase. Hit the markers to get away.",
+  "Tip: the phone's Stats app shows how much of the site you've completed.",
 ];
 
 // Cheat codes: typed anywhere, each toggles a class on the site
@@ -70,6 +80,8 @@ const CHEATS: Record<string, string> = {
   RAIN: "Cheat activated: monsoon",
   NIGHT: "Cheat activated: midnight",
   BOSS: "Cheat activated: boss mode",
+  GRAVITY: "Cheat activated: zero gravity",
+  DISCO: "Cheat activated: disco",
 };
 // Money cheats: each one pays into an account
 const PAYOUTS: Record<string, [keyof Accounts, number]> = {
@@ -109,6 +121,8 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [progress, setProgress] = useState(0);
   const [tip, setTip] = useState(0);
   const [busted, setBusted] = useState(false);
+  const [chase, setChase] = useState(false);
+  const [wheel, setWheel] = useState(false);
   const [toast, setToast] = useState("");
   const [cheats, setCheats] = useState<string[]>([]);
 
@@ -161,6 +175,8 @@ export default function ViceShell({ children, page, motion }: Props) {
   const enter = async (withSound: boolean) => {
     sessionStorage.setItem("vice-entered", "1");
     enteredThisLoad = true;
+    unlock("first");
+    if (new Date().getHours() < 5) unlock("nightOwl");
     await setSound(withSound);
     setSoundState(withSound);
     sfx.boom();
@@ -262,14 +278,17 @@ export default function ViceShell({ children, page, motion }: Props) {
   useEffect(() => {
     const update = () => {
       const max = document.documentElement.scrollHeight - innerHeight;
-      const level = max > 0 ? Math.round((scrollY / max) * 5) : 0;
+      const level = max > 0 ? Math.round((scrollY / max) * MAX_STARS) : 0;
       setStars(level);
-      // five stars: busted, once per visit
-      if (level === 5 && !page && !sessionStorage.getItem("vice-busted")) {
+      // six stars: a chase, once per visit; lose it and you're busted
+      if (
+        level === MAX_STARS &&
+        !page &&
+        !sessionStorage.getItem("vice-busted")
+      ) {
         sessionStorage.setItem("vice-busted", "1");
-        setBusted(true);
-        addMoney("cash", -5000); // the fine
-        sfx.busted();
+        sfx.whoosh();
+        setChase(true);
       }
     };
     update();
@@ -285,13 +304,14 @@ export default function ViceShell({ children, page, motion }: Props) {
         return;
       if (e.key === "Escape") setBusted(false);
       if (!/^[a-z]$/i.test(e.key)) return;
-      typed = (typed + e.key.toUpperCase()).slice(-5);
+      typed = (typed + e.key.toUpperCase()).slice(-7);
       const pay = Object.keys(PAYOUTS).find((c) => typed.endsWith(c));
       if (pay) {
         typed = "";
         sfx.cheat();
         const [account, amount] = PAYOUTS[pay];
         addMoney(account, amount);
+        countCheat();
         say(`Cheat activated: +${money(amount)} ${account}`);
         return;
       }
@@ -303,6 +323,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       const active = !on.includes(code);
       cheatsRef.current = active ? [...on, code] : on.filter((c) => c !== code);
       setCheats(cheatsRef.current);
+      if (active) countCheat();
       say(active ? CHEATS[code] : `Cheat off: ${code.toLowerCase()}`);
     };
     addEventListener("keydown", key);
@@ -322,6 +343,47 @@ export default function ViceShell({ children, page, motion }: Props) {
       lenis.destroy();
     };
   }, [motion, loader]);
+
+  const endChase = (escaped: boolean) => {
+    setChase(false);
+    if (escaped) {
+      sfx.cheat();
+      unlock("escaped");
+      earn(25000);
+      say("You lost the cops");
+      return;
+    }
+    setBusted(true);
+    addMoney("cash", -5000); // the fine
+    unlock("busted");
+    sfx.busted();
+  };
+
+  // Phone notifications on the home page, a little while into the visit
+  useEffect(() => {
+    if (page || loader !== "done") return;
+    const ids = [
+      setTimeout(
+        () =>
+          popup({
+            kind: "notify",
+            app: "Messages · Recruiter",
+            text: "Loved the Eunx mission. Free for a call this week?",
+          }),
+        25000,
+      ),
+      setTimeout(
+        () =>
+          popup({
+            kind: "notify",
+            app: "Creek Bank",
+            text: "Tip: open a mission to earn cash, then deposit it from the phone.",
+          }),
+        60000,
+      ),
+    ];
+    return () => ids.forEach(clearTimeout);
+  }, [page, loader]);
 
   const toggleSound = async () => {
     await setSound(!sound);
@@ -447,6 +509,14 @@ export default function ViceShell({ children, page, motion }: Props) {
             </span>
           </button>
           <button
+            className={`${s.radio} ${s.wheelButton}`}
+            onClick={() => setWheel(true)}
+            aria-label="Open the skills wheel"
+            title="Skills wheel"
+          >
+            <Crosshair size={16} />
+          </button>
+          <button
             className={s.radio}
             onClick={() => setRadioOpen(true)}
             aria-label="Open the radio"
@@ -461,7 +531,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
       <div className={s.hud} aria-hidden="true">
         <div className={`${s.stars} ${s[sight]}`}>
-          {[0, 1, 2, 3, 4].map((i) => (
+          {Array.from({ length: MAX_STARS }, (_, i) => (
             <svg key={i} viewBox="0 0 24 24" className={i < stars ? s.lit : ""}>
               <path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z" />
             </svg>
@@ -475,6 +545,11 @@ export default function ViceShell({ children, page, motion }: Props) {
           ))}
         </ul>
         <span>Wanted by your next team</span>
+        {stars > 0 && (
+          <p className={s.scanner} key={stars}>
+            {SCANNER[stars - 1]}
+          </p>
+        )}
         <MoneyHud />
       </div>
 
@@ -483,6 +558,11 @@ export default function ViceShell({ children, page, motion }: Props) {
       <p className={`${s.toast} ${toast ? s.toastOn : ""}`} role="status">
         {toast}
       </p>
+
+      <GamePopups />
+      <LocationTitle />
+      {wheel && <SkillWheel close={() => setWheel(false)} />}
+      {chase && <Chase done={endChase} />}
 
       {radioOpen && (
         <RadioWheel
@@ -502,8 +582,8 @@ export default function ViceShell({ children, page, motion }: Props) {
           <h2 id="busted-title">Busted</h2>
           <p className={s.fine}>Fine paid · −$5,000</p>
           <p>
-            Five stars. You scrolled through every mission, so you&apos;re
-            clearly interested. Time to talk.
+            Six stars and the cops caught up. You scrolled through every
+            mission, so you&apos;re clearly interested. Time to talk.
           </p>
           <div className={s.actions}>
             <a className={s.primary} href={`mailto:${EMAIL}`} autoFocus>
@@ -521,8 +601,21 @@ export default function ViceShell({ children, page, motion }: Props) {
   );
 }
 
+const MAX_STARS = 6;
+
+// Police scanner chatter, one line per wanted level
+const SCANNER = [
+  "Dispatch: suspect seen near Downtown, reading missions",
+  "Unit 7: he's opened the Eunx file. Copy that.",
+  "Dispatch: suspect heading for the Palm",
+  "Air unit up. Suspect is checking the criminal record.",
+  "All units: suspect approaching the phone. Do not let him call.",
+  "Six stars. Roadblocks on every exit.",
+];
+
 // Clues the "police" pick up, one more per wanted star
 const CLUES = [
+  { icon: Fingerprint, label: "They have your prints" },
   { icon: User, label: "They know what you look like" },
   { icon: Cctv, label: "Caught on camera reading the missions" },
   { icon: Car, label: "Your ride has been spotted" },
@@ -556,73 +649,22 @@ function MoneyHud() {
   );
 }
 
-const CONTACTS = [
-  { name: "Mail", icon: Mail, href: `mailto:${EMAIL}` },
-  { name: "GitHub", icon: Code, href: "https://github.com/abdallahabusidu" },
-  {
-    name: "LinkedIn",
-    icon: Briefcase,
-    href: "https://linkedin.com/in/abdallahabusidu",
-  },
-  {
-    name: "YouTube",
-    icon: Play,
-    href: "https://www.youtube.com/@CodewithPosidoon",
-  },
-];
-
-// Contact as an in-game phone: the contact list, then the call button
+// Contact as an in-game phone with apps that open inside it
 export function ViceContact() {
-  const w = useWallet();
+  const [photo, setPhoto] = useState(false);
   return (
-    <section className={s.contact} aria-labelledby="contact-title">
+    <section className={s.contact} id="contact" aria-labelledby="contact-title">
       <div>
         <p className={s.eyebrow}>Next chapter</p>
         <h2 id="contact-title">
           Let’s build <span className={s.gradient}>something loud.</span>
         </h2>
-        <p className={s.copy}>© {new Date().getFullYear()} Abdallah Zaher</p>
+        <p className={s.copy}>
+          © {new Date().getFullYear()} Abdallah Zaher <Cassette id="contact" />
+        </p>
       </div>
-      <div className={s.phone}>
-        <div className={s.phoneBar} aria-hidden="true">
-          <span>21:00</span>
-          <span>DXB 5G ▮▮▮</span>
-        </div>
-        <p className={s.phoneTitle}>Abdallah</p>
-        <div className={s.bankWidget}>
-          <span>Creek Bank · Dubai</span>
-          <b>{money(w.bank)}</b>
-          <small>
-            Cash {money(w.cash)} · Stash {money(w.stash)}
-          </small>
-        </div>
-        <ul className={s.apps}>
-          {CONTACTS.map(({ name, icon: Icon, href }) => (
-            <li key={name}>
-              <a href={href}>
-                <i aria-hidden="true">
-                  <Icon size={34} strokeWidth={2.6} />
-                </i>
-                {name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <div className={s.dock}>
-          <a href={`tel:${PHONE}`}>
-            <i aria-hidden="true">
-              <Phone size={34} strokeWidth={2.6} />
-            </i>
-            Call
-          </a>
-          <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
-            <i aria-hidden="true">
-              <MessageCircle size={34} strokeWidth={2.6} />
-            </i>
-            WhatsApp
-          </a>
-        </div>
-      </div>
+      <PhoneScreen openCamera={() => setPhoto(true)} />
+      {photo && <PhotoMode close={() => setPhoto(false)} />}
     </section>
   );
 }

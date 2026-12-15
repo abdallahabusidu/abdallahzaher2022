@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import Link from "next/link";
 import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
@@ -27,6 +28,12 @@ export default function Projects() {
   const motion = useMotion();
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
+  const { query: params } = useRouter();
+  // the skills wheel links here with ?q=<skill>
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (typeof params.q === "string") setQuery(params.q);
+  }, [params.q]);
   const filtered = ALL_PROJECTS.filter(
     (p) =>
       (category === "All" || category === p.category) &&

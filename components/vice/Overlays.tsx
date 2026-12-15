@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { STATIONS, sfx, stationIndex, tuneTo } from "./sound";
+import { earn, unlock } from "./progress";
 import s from "../../styles/Vice.module.css";
 
 type Work = (typeof featuredWork)[number];
@@ -22,6 +23,13 @@ const TABS = ["Brief", "My role", "Features"] as const;
 export function PauseMenu({ work, close }: { work: Work; close: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Brief");
   useEscape(close);
+  // first look at each mission pays a little cash
+  useEffect(() => {
+    const key = `vice-seen-${work.slug}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    earn(500);
+  }, [work.slug]);
   return (
     <div
       className={s.pause}
@@ -89,6 +97,8 @@ const PINS = [
   [58, 56],
   [74, 34],
   [36, 82],
+  [22, 44],
+  [84, 70],
 ];
 const YOU = [48, 70];
 const DISTRICTS = [
@@ -103,6 +113,7 @@ export function CityMap({ close }: { close: () => void }) {
   useEscape(close);
   const [active, setActive] = useState(0);
   const go = (slug: string) => {
+    unlock("map");
     close();
     sfx.click();
     document.getElementById(`mission-${slug}`)?.scrollIntoView();
@@ -206,6 +217,8 @@ export function CityMap({ close }: { close: () => void }) {
 }
 
 // Radio selector: station tiles across the top, the world blurred behind
+const heard = new Set<number>();
+
 export function RadioWheel({
   on,
   setOn,
@@ -222,6 +235,8 @@ export function RadioWheel({
     if (!on) await setOn(true);
     tuneTo(next);
     setPick(next);
+    heard.add(next);
+    if (heard.size >= STATIONS.length) unlock("radio");
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
