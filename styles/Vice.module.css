@@ -4126,11 +4126,11 @@
   left: 50%;
   top: 73%;
   width: clamp(150px, 18vw, 260px);
-  animation: copApproach 3s ease-in forwards;
+  animation: copApproach 4s ease-in forwards;
 }
 /* bikes cut across the near road, side on */
 .cop_bike {
-  animation: copDrive 2.2s linear forwards;
+  animation: copDrive 3.4s linear forwards;
 }
 @keyframes copApproach {
   from {
@@ -4149,7 +4149,7 @@
 }
 .cop_drone {
   width: clamp(90px, 10vw, 140px);
-  animation: copHover 2.6s ease-in-out forwards;
+  animation: copHover 3.4s ease-in-out forwards;
 }
 @keyframes copDrive {
   from {

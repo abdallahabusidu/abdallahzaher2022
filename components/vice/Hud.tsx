@@ -169,7 +169,7 @@ const GOAL = 6;
 const LIVES = 3;
 const BOUNTY = 5000;
 export function Chase({ done }: { done: (escaped: boolean) => void }) {
-  const [left, setLeft] = useState(20);
+  const [left, setLeft] = useState(25);
   const [hits, setHits] = useState(0);
   const [lives, setLives] = useState(LIVES);
   const [hurt, setHurt] = useState(0);
@@ -211,9 +211,9 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
           setLives((l) => l - 1);
           setHurt((n) => n + 1);
         },
-        kind === "car" ? 3000 : 2600,
+        kind === "car" ? 4000 : 3400,
       );
-      timers.push(escape, setTimeout(spawn, 900 + Math.random() * 700));
+      timers.push(escape, setTimeout(spawn, 1200 + Math.random() * 800));
     };
     timers.push(setTimeout(spawn, 500));
     return () => timers.forEach(clearTimeout);
