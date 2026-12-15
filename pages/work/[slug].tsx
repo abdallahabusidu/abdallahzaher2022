@@ -103,7 +103,13 @@ export default function Work({ slug }: { slug: string }) {
             {VISUALS.includes(slug) ? (
               <ProductVisual slug={slug} />
             ) : (
-              <img className={v.keyArt} src={m.image} alt="" />
+              <img
+                className={v.keyArt}
+                src={m.image}
+                srcSet={`${m.image.replace(".webp", "-m.webp")} 800w, ${m.image} 1800w`}
+                sizes="100vw"
+                alt=""
+              />
             )}
           </div>
 

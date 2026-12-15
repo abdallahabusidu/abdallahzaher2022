@@ -669,7 +669,14 @@ function Feed() {
             <b>@abdallah</b> · {m.category.split(" · ")[0]}
           </p>
           <a href={`/work/${m.slug}`}>
-            <img src={m.image} alt={m.title} loading="lazy" />
+            <img
+              src={m.image}
+              srcSet={`${m.image.replace(".webp", "-m.webp")} 800w, ${m.image} 1800w`}
+              sizes="(max-width: 768px) 90vw, 40vw"
+              alt={m.title}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <p>
             <Heart size={14} /> {(9.4 - i * 1.1).toFixed(1)}k · <b>{m.title}</b>{" "}

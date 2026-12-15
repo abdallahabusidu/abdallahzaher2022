@@ -65,7 +65,13 @@ export function PauseMenu({ work, close }: { work: Work; close: () => void }) {
         ))}
       </div>
       <div className={s.pauseBody} role="tabpanel">
-        <img src={work.image} alt="" />
+        <img
+          src={work.image}
+          srcSet={`${work.image.replace(".webp", "-m.webp")} 800w, ${work.image} 1800w`}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          alt=""
+          decoding="async"
+        />
         <div>
           {tab === "Brief" && (
             <>
