@@ -4067,6 +4067,12 @@
 }
 /* Chase as a shooting gallery: crosshair, cop vehicles, explosions */
 .chase {
+  background:
+    radial-gradient(ellipse at 50% 70%, transparent 40%, rgba(6, 3, 12, 0.75)),
+    url("/wanted/road.webp") center 70% / cover;
+  animation: bustedIn 0.4s ease-out;
+  /* clip, not hidden: a hidden box scrolls to whatever cop gets focus */
+  overflow: clip;
   cursor: none;
   user-select: none;
   touch-action: none;
@@ -4115,9 +4121,28 @@
   pointer-events: none;
 }
 /* cars and bikes drive across, drones drop in and hover */
-.cop_car,
+/* cars race toward the camera from the vanishing point, down their lane */
+.cop_car {
+  left: 50%;
+  top: 73%;
+  width: clamp(150px, 18vw, 260px);
+  animation: copApproach 2.6s ease-in forwards;
+}
+/* bikes cut across the near road, side on */
 .cop_bike {
-  animation: copDrive 2.6s linear forwards;
+  animation: copDrive 2.2s linear forwards;
+}
+@keyframes copApproach {
+  from {
+    transform: translate(calc(var(--lane) * 2vw), 0) scale(0.06);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--lane) * 46vw), 30vh) scale(1.5);
+  }
 }
 .cop_bike img {
   transform: scaleX(calc(var(--dir) * -1));
@@ -4128,7 +4153,7 @@
 }
 @keyframes copDrive {
   from {
-    transform: translateX(calc(var(--dir) * -30vw));
+    transform: translateX(calc(var(--dir) * -60vw));
     opacity: 0;
   }
   12%,
@@ -4136,7 +4161,7 @@
     opacity: 1;
   }
   to {
-    transform: translateX(calc(var(--dir) * 30vw));
+    transform: translateX(calc(var(--dir) * 60vw));
     opacity: 0;
   }
 }
@@ -4297,4 +4322,9 @@
   80% {
     transform: translate(3px, -2px);
   }
+}
+/* full-size so the shake (a transform) keeps the cops' % positions */
+.chaseField {
+  position: absolute;
+  inset: 0;
 }

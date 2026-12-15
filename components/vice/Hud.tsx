@@ -162,6 +162,7 @@ type Cop = {
   x: number;
   y: number;
   dir: 1 | -1;
+  lane: number;
   dead?: boolean;
 };
 const GOAL = 6;
@@ -190,8 +191,10 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
         id: Math.random(),
         kind,
         x: 10 + Math.random() * 80,
-        y: kind === "drone" ? 22 + Math.random() * 30 : 50 + Math.random() * 32,
+        y: kind === "drone" ? 18 + Math.random() * 30 : 80 + Math.random() * 8,
         dir: Math.random() < 0.5 ? 1 : -1,
+        // cars come down one of four lanes from the horizon
+        lane: [-0.9, -0.35, 0.35, 0.9][Math.floor(Math.random() * 4)],
       };
       // wrecks stay until their explosion ends; live cops max out at three
       setCops((c) => [
@@ -250,7 +253,7 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
           aim.current.style.translate = `${e.clientX}px ${e.clientY}px`;
       }}
     >
-      <div ref={field}>
+      <div ref={field} className={s.chaseField}>
         <p className={s.chaseHead}>
           <b>Take out the cops</b>
           <span>
@@ -261,11 +264,15 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
           <button
             key={c.id}
             className={`${s.cop} ${s[`cop_${c.kind}`]} ${c.dead ? s.copDead : ""}`}
-            style={{
-              left: `${c.x}%`,
-              top: `${c.y}%`,
-              ["--dir" as string]: c.dir,
-            }}
+            style={
+              c.kind === "car"
+                ? { ["--lane" as string]: c.lane }
+                : {
+                    left: `${c.x}%`,
+                    top: `${c.y}%`,
+                    ["--dir" as string]: c.dir,
+                  }
+            }
             onPointerDown={(e) => {
               fire(e);
               e.stopPropagation();
