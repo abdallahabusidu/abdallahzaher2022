@@ -134,10 +134,10 @@ export default function ViceShell({ children, page, motion }: Props) {
   };
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // The loading screen shows once per page load: navigating back home skips
-  // it, and inner pages also skip it after a visit this session
+  // The loading screen shows once per visit: after Start, every page and
+  // every reload in this browser session skips it
   useEffect(() => {
-    if (enteredThisLoad || (page && sessionStorage.getItem("vice-entered"))) {
+    if (enteredThisLoad || sessionStorage.getItem("vice-entered")) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoader("done");
       setSoundState(soundOn());
