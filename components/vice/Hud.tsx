@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   BarChart3,
   Briefcase,
@@ -21,6 +22,9 @@ import {
   ACHIEVEMENTS,
   COLLECTIBLES,
   findCollectible,
+  findLoot,
+  LOOT,
+  type LootId,
   onPopup,
   popup,
   unlock,
@@ -264,6 +268,80 @@ export function Cassette({ id }: { id: string }) {
     >
       <Radio size={14} />
     </button>
+  );
+}
+
+// ---------- Loot: real-looking pickups hidden on each page
+// anchor: a selector on the page; x/y: where inside it, in %
+const LOOT_SPOTS: Record<
+  string,
+  { id: LootId; anchor: string; x: number; y: number }[]
+> = {
+  "/": [
+    { id: "cash", anchor: "#missions", x: 90, y: 1 },
+    { id: "watch", anchor: "#postcards", x: 8, y: 6 },
+    { id: "chain", anchor: "#story", x: 92, y: 40 },
+  ],
+  "/projects": [{ id: "keys", anchor: "main section", x: 88, y: 4 }],
+  "/work/[slug]": [
+    { id: "gold", anchor: "main", x: 93, y: 30 },
+    { id: "diamond", anchor: "main", x: 5, y: 62 },
+  ],
+};
+
+export function LootLayer() {
+  const { pathname, asPath } = useRouter();
+  const p = useProgress();
+  const [hosts, setHosts] = useState<(HTMLElement | null)[]>([]);
+  // on mission pages each piece lives on one mission only
+  const slug = asPath.split(/[?#]/)[0].split("/")[2];
+  const spots = (LOOT_SPOTS[pathname] ?? []).filter(
+    (sp) =>
+      pathname !== "/work/[slug]" ||
+      (sp.id === "gold" ? slug === "intella" : slug === "eunx"),
+  );
+  useEffect(() => {
+    const found = spots.map((sp) => {
+      const el = document.querySelector<HTMLElement>(sp.anchor);
+      if (el && getComputedStyle(el).position === "static")
+        el.style.position = "relative";
+      return el;
+    });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHosts(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asPath]);
+  const [grabbed, setGrabbed] = useState<string[]>([]);
+  return (
+    <>
+      {spots.map((sp, i) => {
+        const host = hosts[i];
+        if (!host || (p.loot.includes(sp.id) && !grabbed.includes(sp.id)))
+          return null;
+        const item = LOOT[sp.id];
+        return createPortal(
+          <button
+            key={sp.id}
+            className={`${s.loot} ${grabbed.includes(sp.id) ? s.lootGrabbed : ""}`}
+            style={{ left: `${sp.x}%`, top: `${sp.y}%` }}
+            onClick={() => {
+              if (grabbed.includes(sp.id)) return;
+              sfx.cheat();
+              setGrabbed((g) => [...g, sp.id]);
+              findLoot(sp.id);
+            }}
+            aria-label={`Pick up: ${item.name}`}
+            title={item.name}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.img} alt="" width={72} height={72} />
+            <span>+{money(item.value)}</span>
+          </button>,
+          host,
+          sp.id,
+        );
+      })}
+    </>
   );
 }
 

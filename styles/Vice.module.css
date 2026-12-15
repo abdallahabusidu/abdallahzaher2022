@@ -3621,3 +3621,157 @@
 .passedScreen > :not(.bills) {
   position: relative;
 }
+/* Money HUD: amounts count to the new value, green up, red down */
+.moneyLine {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.money .moneyLine b.moneyUp {
+  color: #4ade80;
+  animation: moneyBump 0.5s ease-out;
+}
+.money .moneyLine b.moneyDown {
+  color: #ff4d5e;
+  animation: moneyShake 0.45s ease-out;
+}
+.moneyLine em {
+  position: absolute;
+  right: 100%;
+  margin-right: 10px;
+  font:
+    400 20px/1 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #0b0612;
+  animation: moneyFloat 1.6s ease-out forwards;
+}
+.moneyLine em.moneyUp {
+  color: #4ade80;
+}
+.moneyLine em.moneyDown {
+  color: #ff4d5e;
+}
+@keyframes moneyBump {
+  40% {
+    scale: 1.25;
+  }
+}
+@keyframes moneyShake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+@keyframes moneyFloat {
+  0% {
+    opacity: 0;
+    translate: 12px 0;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+
+/* Loot: glossy pickups that bob and glow */
+.loot {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  width: 84px;
+  padding: 0;
+  translate: -50% 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: lootBob 2.4s ease-in-out infinite alternate;
+}
+.loot img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(255, 190, 92, 0.75))
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+  transition: scale 0.2s;
+}
+.loot::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 220, 140, 0.45), transparent 70%);
+  animation: lootPulse 1.6s ease-in-out infinite;
+}
+.loot span {
+  margin-top: -4px;
+  padding: 2px 8px;
+  font:
+    400 15px/1.2 var(--display),
+    Impact,
+    sans-serif;
+  color: #4ade80;
+  background: rgba(11, 6, 18, 0.75);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.loot:hover img,
+.loot:focus-visible img {
+  scale: 1.15;
+}
+.loot:hover span,
+.loot:focus-visible span {
+  opacity: 1;
+}
+.loot.lootGrabbed {
+  pointer-events: none;
+  animation: lootGrab 0.8s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+.loot.lootGrabbed span {
+  opacity: 1;
+}
+@keyframes lootBob {
+  to {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+@keyframes lootPulse {
+  50% {
+    transform: scale(1.3);
+    opacity: 0.4;
+  }
+}
+@keyframes lootGrab {
+  30% {
+    transform: translateY(-30px) scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-140px) scale(0.3);
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) {
+  .loot {
+    width: 64px;
+  }
+  .loot img {
+    width: 54px;
+    height: 54px;
+  }
+}

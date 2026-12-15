@@ -30,6 +30,11 @@ export function addMoney(account: keyof Wallet, amount: number) {
   save({ ...wallet, [account]: Math.max(0, wallet[account] + amount) });
 }
 
+export function getWallet() {
+  load();
+  return wallet;
+}
+
 // Move all cash into the bank
 export function depositCash() {
   load();
