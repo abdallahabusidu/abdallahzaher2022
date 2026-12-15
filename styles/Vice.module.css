@@ -3304,3 +3304,25 @@
 .nav button {
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
 }
+/* Skill filter chip from the skills wheel */
+.skillChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 8px 14px;
+  color: #0b0612;
+  font-weight: 800;
+  background: linear-gradient(90deg, #ffbe5c, #ff5fa2);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
