@@ -134,15 +134,15 @@ export default function ViceShell({ children, page, motion }: Props) {
   };
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  // The loading screen shows once per visit: after Start, every page and
-  // every reload in this browser session skips it
   // Every page opens at the top: no restored scroll from a reload or back
   useEffect(() => {
     history.scrollRestoration = "manual";
     if (!location.hash) scrollTo(0, 0);
   }, []);
+  // The loading screen shows on every full load or refresh, never when
+  // moving between pages inside the site
   useEffect(() => {
-    if (enteredThisLoad || sessionStorage.getItem("vice-entered")) {
+    if (enteredThisLoad) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoader("done");
       setSoundState(soundOn());
@@ -177,7 +177,6 @@ export default function ViceShell({ children, page, motion }: Props) {
   }, [loader]);
 
   const enter = async (withSound: boolean) => {
-    sessionStorage.setItem("vice-entered", "1");
     enteredThisLoad = true;
     unlock("first");
     if (new Date().getHours() < 5) unlock("nightOwl");
