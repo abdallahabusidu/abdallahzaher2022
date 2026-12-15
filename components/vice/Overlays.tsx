@@ -333,6 +333,29 @@ export function TalkForm({
   const [sent, setSent] = useState<{ name: string; first: boolean } | null>(
     null,
   );
+  // a click anywhere on the finale blows up a wad of cash
+  const [bursts, setBursts] = useState<
+    { id: number; x: number; y: number; notes: React.CSSProperties[] }[]
+  >([]);
+  const boom = (e: React.PointerEvent) => {
+    const id = Math.random();
+    const notes = Array.from({ length: 16 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const d = 90 + Math.random() * 220;
+      return {
+        ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`,
+        ["--dy" as string]: `${Math.round(Math.sin(a) * d - 60)}px`,
+        ["--spin" as string]: `${Math.round((Math.random() - 0.5) * 900)}deg`,
+        scale: (0.6 + Math.random() * 0.8).toFixed(2),
+      } as React.CSSProperties;
+    });
+    setBursts((b) => [
+      ...b.slice(-6),
+      { id, x: e.clientX, y: e.clientY, notes },
+    ]);
+    sfx.click();
+    setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1100);
+  };
   // every note gets its own size, speed, spin and drift
   const [bills] = useState(() =>
     Array.from({ length: 60 }, () => {
@@ -382,6 +405,7 @@ export function TalkForm({
     return (
       <div
         className={s.contactMade}
+        onPointerDown={boom}
         role="dialog"
         aria-modal="true"
         aria-labelledby="made-title"
@@ -393,6 +417,21 @@ export function TalkForm({
             </i>
           ))}
         </div>
+        {bursts.map((b) => (
+          <span
+            key={b.id}
+            className={s.burst}
+            style={{ left: b.x, top: b.y }}
+            aria-hidden="true"
+          >
+            <em />
+            {b.notes.map((n, i) => (
+              <i key={i} style={n}>
+                $
+              </i>
+            ))}
+          </span>
+        ))}
         <p className={s.eyebrow}>Mission complete</p>
         <h2 id="made-title">Contact made</h2>
         <p>

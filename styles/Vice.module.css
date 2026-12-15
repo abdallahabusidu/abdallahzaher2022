@@ -3484,3 +3484,59 @@
     display: none;
   }
 }
+/* Click anywhere on the finale: a cash explosion */
+.contactMade {
+  cursor: crosshair;
+}
+.contactMade > .burst {
+  position: fixed;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.burst em {
+  position: absolute;
+  left: -60px;
+  top: -60px;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6c2, #ffbe5c 35%, transparent 70%);
+  animation: burstFlash 0.45s ease-out forwards;
+}
+.burst i {
+  position: absolute;
+  left: -20px;
+  top: -11px;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 22px;
+  font: 800 13px/1 sans-serif;
+  font-style: normal;
+  color: #0b5c2b;
+  background: linear-gradient(135deg, #8ee6a8, #3fbf6b);
+  border: 2px solid #1d7a3f;
+  border-radius: 4px;
+  animation: burstNote 1.1s cubic-bezier(0.15, 0.7, 0.4, 1) forwards;
+}
+@keyframes burstFlash {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes burstNote {
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(var(--dx), calc(var(--dy) + 140px)) rotate(var(--spin));
+    opacity: 0;
+  }
+}
