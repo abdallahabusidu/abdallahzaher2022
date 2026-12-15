@@ -26,6 +26,7 @@ export default function PageTransition() {
       started.current = 0;
       clearTimeout(timer);
       timer = setTimeout(() => {
+        if (!location.hash) scrollTo(0, 0);
         setPhase("out");
         timer = setTimeout(() => setPhase(null), 700);
       }, wait);

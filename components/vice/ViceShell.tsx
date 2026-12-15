@@ -136,6 +136,11 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   // The loading screen shows once per visit: after Start, every page and
   // every reload in this browser session skips it
+  // Every page opens at the top: no restored scroll from a reload or back
+  useEffect(() => {
+    history.scrollRestoration = "manual";
+    if (!location.hash) scrollTo(0, 0);
+  }, []);
   useEffect(() => {
     if (enteredThisLoad || sessionStorage.getItem("vice-entered")) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -333,6 +338,8 @@ export default function ViceShell({ children, page, motion }: Props) {
   useEffect(() => {
     if (!motion || loader !== "done") return;
     const lenis = new Lenis({ lerp: 0.09, anchors: true });
+    // a new page starts at the top unless it links to a section
+    if (!location.hash) lenis.scrollTo(0, { immediate: true, force: true });
     lenis.on("scroll", ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
