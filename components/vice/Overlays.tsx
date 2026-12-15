@@ -341,8 +341,20 @@ export function TalkForm({
     setLeaving({ x: e.clientX, y: e.clientY });
     sfx.whoosh();
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setTimeout(close, reduce ? 0 : 1000);
+    setTimeout(close, reduce ? 0 : 1700);
   };
+  // the money wall: big notes that pile in until the screen is covered
+  const [wall] = useState(() =>
+    Array.from({ length: 168 }, (_, i) => {
+      const r = Math.random;
+      return {
+        left: `${(i % 14) * 7.4 - 4 + r() * 4}%`,
+        top: `${Math.floor(i / 14) * 8.6 - 5 + r() * 4}%`,
+        ["--tilt" as string]: `${Math.round((r() - 0.5) * 70)}deg`,
+        animationDelay: `${(r() * 0.55).toFixed(2)}s, ${(0.95 + r() * 0.35).toFixed(2)}s`,
+      } as React.CSSProperties;
+    }),
+  );
   // a click anywhere on the finale blows up a wad of cash
   const [bursts, setBursts] = useState<
     { id: number; x: number; y: number; notes: React.CSSProperties[] }[]
@@ -435,6 +447,15 @@ export function TalkForm({
             </i>
           ))}
         </div>
+        {leaving && (
+          <div className={s.moneyWall} aria-hidden="true">
+            {wall.map((n, i) => (
+              <i key={i} style={n}>
+                $
+              </i>
+            ))}
+          </div>
+        )}
         {bursts.map((b) => (
           <span
             key={b.id}

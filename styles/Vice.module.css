@@ -3540,36 +3540,71 @@
     opacity: 0;
   }
 }
-/* Back to the city: text flies off, the screen irises shut on the button */
+/* Back to the city: money floods the screen, then falls away to the site */
 .contactMade.leaving {
   pointer-events: none;
-  animation: irisOut 1s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+  animation: wallClear 1.7s linear forwards;
 }
-.contactMade.leaving > :not(.bills):not(.burst) {
-  animation: flyOff 0.5s cubic-bezier(0.5, 0, 0.9, 0.4) forwards;
+.contactMade.leaving > :not(.moneyWall) {
+  animation: flyOff 0.5s cubic-bezier(0.5, 0, 0.9, 0.4) 0.15s forwards;
 }
-.contactMade.leaving > h2 {
-  animation-delay: 0.05s;
-}
-.contactMade.leaving::after {
-  content: "";
+.contactMade > .moneyWall {
   position: fixed;
-  left: var(--ox);
-  top: var(--oy);
-  width: 40px;
-  height: 40px;
-  margin: -20px;
-  border-radius: 50%;
-  border: 4px solid #25d366;
-  animation: irisRing 1s ease-out forwards;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
 }
-@keyframes irisOut {
-  0%,
-  35% {
-    clip-path: circle(150% at var(--ox) var(--oy));
+.moneyWall i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 13vw;
+  min-width: 110px;
+  aspect-ratio: 2.1;
+  font:
+    400 clamp(26px, 3vw, 44px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+  color: #0b5c2b;
+  background:
+    radial-gradient(circle at center, #b9f5c9 0 18%, transparent 19%),
+    linear-gradient(135deg, #8ee6a8, #3fbf6b);
+  border: 3px solid #1d7a3f;
+  outline: 2px dashed rgba(11, 92, 43, 0.45);
+  outline-offset: -9px;
+  border-radius: 6px;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+  transform: translateY(-130vh) rotate(var(--tilt));
+  animation:
+    wallIn 0.4s cubic-bezier(0.3, 0, 0.6, 1.3) forwards,
+    wallOut 0.5s cubic-bezier(0.5, 0, 1, 0.6) forwards;
+}
+@keyframes wallIn {
+  to {
+    transform: translateY(0) rotate(var(--tilt));
+  }
+}
+@keyframes wallOut {
+  from {
+    transform: translateY(0) rotate(var(--tilt));
   }
   to {
-    clip-path: circle(0 at var(--ox) var(--oy));
+    transform: translateY(130vh) rotate(calc(var(--tilt) * -2));
+  }
+}
+/* once the notes cover everything, the green screen behind them disappears */
+@keyframes wallClear {
+  55% {
+    background: radial-gradient(
+      ellipse at center,
+      rgba(18, 60, 34, 0.95),
+      rgba(8, 4, 16, 0.97) 70%
+    );
+  }
+  56%,
+  100% {
+    background: transparent;
   }
 }
 @keyframes flyOff {
@@ -3577,15 +3612,5 @@
     transform: translateY(-40px) scale(1.15);
     opacity: 0;
     filter: blur(6px);
-  }
-}
-@keyframes irisRing {
-  from {
-    transform: scale(1);
-    opacity: 1;
-  }
-  to {
-    transform: scale(40);
-    opacity: 0;
   }
 }
