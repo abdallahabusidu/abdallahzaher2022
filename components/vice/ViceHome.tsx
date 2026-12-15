@@ -42,6 +42,8 @@ const LOGOS: Record<string, string> = {
   Eunx: "/logos/eunx.webp",
   Intella: "/logos/intella.webp",
   BashSquare: "/logos/bash.webp",
+  StoryMe: "/logos/storyme.webp",
+  "Smartella / LearnCity": "/logos/smartella.webp",
 };
 const initials = (name: string) =>
   name
