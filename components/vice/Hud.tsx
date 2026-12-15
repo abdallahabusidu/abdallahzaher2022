@@ -28,7 +28,7 @@ import {
   type Popup,
 } from "./progress";
 import { sfx } from "./sound";
-import { openTalk } from "./Overlays";
+import { makeBills, openTalk } from "./Overlays";
 import s from "../../styles/Vice.module.css";
 
 const EMAIL = "abdallahabusidu@gmail.com";
@@ -38,12 +38,14 @@ const WHATSAPP = "https://wa.link/27dibf";
 // ---------- Popups: mission passed, achievements, cash, phone notifications
 export function GamePopups() {
   const [big, setBig] = useState<Popup | null>(null);
+  const [bills, setBills] = useState<React.CSSProperties[]>([]);
   const [toasts, setToasts] = useState<(Popup & { id: number })[]>([]);
   useEffect(
     () =>
       onPopup((p) => {
         if (p.kind === "passed") {
           sfx.cheat();
+          setBills(makeBills(50));
           setBig(p);
           setTimeout(() => setBig(null), 3600);
           return;
@@ -62,6 +64,13 @@ export function GamePopups() {
     <>
       {big?.kind === "passed" && (
         <div className={s.passedScreen} role="status">
+          <div className={s.bills} aria-hidden="true">
+            {bills.map((b, i) => (
+              <i key={i} style={b}>
+                $
+              </i>
+            ))}
+          </div>
           <h2>Mission passed</h2>
           <p>{big.title}</p>
           <b>+{money(big.reward)}</b>

@@ -319,6 +319,22 @@ const TALK_TYPES = [
 ];
 const BUDGETS = ["Not sure yet", "< $5k", "$5k – $15k", "$15k – $50k", "$50k+"];
 
+// Falling banknotes: each gets its own size, speed, spin and drift
+export const makeBills = (count: number) =>
+  Array.from({ length: count }, () => {
+    const r = Math.random;
+    return {
+      left: `${r() * 100}%`,
+      scale: (0.55 + r() * 0.95).toFixed(2),
+      animationDuration: `${(1.8 + r() * 3.2).toFixed(2)}s`,
+      animationDelay: `${(-r() * 5).toFixed(2)}s`,
+      ["--spin" as string]: `${Math.round((r() - 0.5) * 1440)}deg`,
+      ["--drift" as string]: `${Math.round((r() - 0.5) * 320)}px`,
+      ["--tilt" as string]: `${Math.round(r() * 360)}deg`,
+      zIndex: r() < 0.25 ? 1 : -1,
+    } as React.CSSProperties;
+  });
+
 export const openTalk = (about = "") =>
   dispatchEvent(new CustomEvent("vice-talk", { detail: about }));
 
@@ -378,22 +394,7 @@ export function TalkForm({
     sfx.click();
     setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1100);
   };
-  // every note gets its own size, speed, spin and drift
-  const [bills] = useState(() =>
-    Array.from({ length: 60 }, () => {
-      const r = Math.random;
-      return {
-        left: `${r() * 100}%`,
-        scale: (0.55 + r() * 0.95).toFixed(2),
-        animationDuration: `${(1.8 + r() * 3.2).toFixed(2)}s`,
-        animationDelay: `${(-r() * 5).toFixed(2)}s`,
-        ["--spin" as string]: `${Math.round((r() - 0.5) * 1440)}deg`,
-        ["--drift" as string]: `${Math.round((r() - 0.5) * 320)}px`,
-        ["--tilt" as string]: `${Math.round(r() * 360)}deg`,
-        zIndex: r() < 0.25 ? 1 : -1,
-      } as React.CSSProperties;
-    }),
-  );
+  const [bills] = useState(() => makeBills(60));
   const send = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<

@@ -3614,3 +3614,10 @@
     filter: blur(6px);
   }
 }
+/* Mission passed: money rain behind the title */
+.passedScreen {
+  overflow: hidden;
+}
+.passedScreen > :not(.bills) {
+  position: relative;
+}
