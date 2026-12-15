@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useRouter } from "next/router";
 import Head from "next/head";
 import Link from "next/link";
-import { ArrowLeft, ArrowUpRight, Search } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Search, X } from "lucide-react";
 import { ALL_PROJECTS } from "../../data/projectsData";
 import { featuredWork } from "../../data/featuredWork";
 import ViceShell, {
@@ -27,9 +28,17 @@ export default function Projects() {
   const motion = useMotion();
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
+  const router = useRouter();
+  // The skills wheel links here with ?q=<skill>. The skill is its own filter
+  // (a removable chip), so the tabs and search keep working on top of it.
+  const skill = typeof router.query.q === "string" ? router.query.q : "";
+  const clearSkill = () =>
+    router.replace("/projects", undefined, { shallow: true, scroll: false });
   const filtered = ALL_PROJECTS.filter(
     (p) =>
       (category === "All" || category === p.category) &&
+      (!skill ||
+        p.stack.some((t) => t.toLowerCase().includes(skill.toLowerCase()))) &&
       `${p.title} ${p.stack.join(" ")} ${p.result}`
         .toLowerCase()
         .includes(query.toLowerCase()),
@@ -56,7 +65,14 @@ export default function Projects() {
         <p className={s.questCount} aria-live="polite">
           <b>{filtered.length}</b> / {ALL_PROJECTS.length} side quests
           {category !== "All" && ` in ${category}`}
+          {skill && ` using ${skill}`}
         </p>
+        {skill && (
+          <button className={s.skillChip} onClick={clearSkill}>
+            Skill: {skill} <X size={14} aria-hidden="true" />
+            <span className={s.srOnly}>Remove skill filter</span>
+          </button>
+        )}
 
         <div className={s.questTabs} role="group" aria-label="Category">
           {categories.map((c) => (
@@ -128,6 +144,7 @@ export default function Projects() {
               onClick={() => {
                 setQuery("");
                 setCategory("All");
+                if (skill) clearSkill();
               }}
             >
               Clear filters

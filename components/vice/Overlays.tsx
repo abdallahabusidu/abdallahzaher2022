@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { STATIONS, sfx, stationIndex, tuneTo } from "./sound";
+import { earn, madeContact, unlock } from "./progress";
+import { money } from "./money";
 import s from "../../styles/Vice.module.css";
 
 type Work = (typeof featuredWork)[number];
@@ -22,6 +24,13 @@ const TABS = ["Brief", "My role", "Features"] as const;
 export function PauseMenu({ work, close }: { work: Work; close: () => void }) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("Brief");
   useEscape(close);
+  // first look at each mission pays a little cash
+  useEffect(() => {
+    const key = `vice-seen-${work.slug}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    earn(500);
+  }, [work.slug]);
   return (
     <div
       className={s.pause}
@@ -89,6 +98,8 @@ const PINS = [
   [58, 56],
   [74, 34],
   [36, 82],
+  [22, 44],
+  [84, 70],
 ];
 const YOU = [48, 70];
 const DISTRICTS = [
@@ -103,6 +114,7 @@ export function CityMap({ close }: { close: () => void }) {
   useEscape(close);
   const [active, setActive] = useState(0);
   const go = (slug: string) => {
+    unlock("map");
     close();
     sfx.click();
     document.getElementById(`mission-${slug}`)?.scrollIntoView();
@@ -206,6 +218,8 @@ export function CityMap({ close }: { close: () => void }) {
 }
 
 // Radio selector: station tiles across the top, the world blurred behind
+const heard = new Set<number>();
+
 export function RadioWheel({
   on,
   setOn,
@@ -222,6 +236,8 @@ export function RadioWheel({
     if (!on) await setOn(true);
     tuneTo(next);
     setPick(next);
+    heard.add(next);
+    if (heard.size >= STATIONS.length) unlock("radio");
   };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
@@ -287,6 +303,271 @@ export function RadioWheel({
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+// "Let's talk": a short brief that opens WhatsApp with the message filled in
+const WA_NUMBER = "971527759096";
+const TALK_TYPES = [
+  "Mobile app",
+  "Web app / dashboard",
+  "AI product",
+  "Full-time role",
+  "Freelance / contract",
+  "Something else",
+];
+const BUDGETS = ["Not sure yet", "< $5k", "$5k – $15k", "$15k – $50k", "$50k+"];
+
+// Falling banknotes: each gets its own size, speed, spin and drift
+export const makeBills = (count: number) =>
+  Array.from({ length: count }, () => {
+    const r = Math.random;
+    return {
+      left: `${r() * 100}%`,
+      scale: (0.55 + r() * 0.95).toFixed(2),
+      animationDuration: `${(1.8 + r() * 3.2).toFixed(2)}s`,
+      animationDelay: `${(-r() * 5).toFixed(2)}s`,
+      ["--spin" as string]: `${Math.round((r() - 0.5) * 1440)}deg`,
+      ["--drift" as string]: `${Math.round((r() - 0.5) * 320)}px`,
+      ["--tilt" as string]: `${Math.round(r() * 360)}deg`,
+      zIndex: r() < 0.25 ? 1 : -1,
+    } as React.CSSProperties;
+  });
+
+export const openTalk = (about = "") =>
+  dispatchEvent(new CustomEvent("vice-talk", { detail: about }));
+
+export function TalkForm({
+  about,
+  close,
+}: {
+  about: string;
+  close: () => void;
+}) {
+  useEscape(close);
+  const [sent, setSent] = useState<{ name: string; first: boolean } | null>(
+    null,
+  );
+  // "Back to the city": the screen irises shut on the button, then closes
+  const [leaving, setLeaving] = useState<{ x: number; y: number } | null>(null);
+  const leave = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (leaving) return;
+    setLeaving({ x: e.clientX, y: e.clientY });
+    sfx.whoosh();
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(close, reduce ? 0 : 1700);
+  };
+  // the money wall: big notes that pile in until the screen is covered
+  const [wall] = useState(() =>
+    Array.from({ length: 168 }, (_, i) => {
+      const r = Math.random;
+      return {
+        left: `${(i % 14) * 7.4 - 4 + r() * 4}%`,
+        top: `${Math.floor(i / 14) * 8.6 - 5 + r() * 4}%`,
+        ["--tilt" as string]: `${Math.round((r() - 0.5) * 70)}deg`,
+        animationDelay: `${(r() * 0.55).toFixed(2)}s, ${(0.95 + r() * 0.35).toFixed(2)}s`,
+      } as React.CSSProperties;
+    }),
+  );
+  // a click anywhere on the finale blows up a wad of cash
+  const [bursts, setBursts] = useState<
+    { id: number; x: number; y: number; notes: React.CSSProperties[] }[]
+  >([]);
+  const boom = (e: React.PointerEvent) => {
+    const id = Math.random();
+    const notes = Array.from({ length: 16 }, () => {
+      const a = Math.random() * Math.PI * 2;
+      const d = 90 + Math.random() * 220;
+      return {
+        ["--dx" as string]: `${Math.round(Math.cos(a) * d)}px`,
+        ["--dy" as string]: `${Math.round(Math.sin(a) * d - 60)}px`,
+        ["--spin" as string]: `${Math.round((Math.random() - 0.5) * 900)}deg`,
+        scale: (0.6 + Math.random() * 0.8).toFixed(2),
+      } as React.CSSProperties;
+    });
+    setBursts((b) => [
+      ...b.slice(-6),
+      { id, x: e.clientX, y: e.clientY, notes },
+    ]);
+    sfx.click();
+    setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 1100);
+  };
+  const [bills] = useState(() => makeBills(60));
+  const send = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<
+      string,
+      string
+    >;
+    const details = [
+      `*Name:* ${f.name}`,
+      f.company && `*Company:* ${f.company}`,
+      f.role && `*Role:* ${f.role}`,
+      f.email && `*Email:* ${f.email}`,
+      `*Looking for:* ${f.type}`,
+      f.budget && `*Budget:* ${f.budget}`,
+      f.timeline && `*Timeline:* ${f.timeline}`,
+      about && `*About:* ${about}`,
+    ].filter(Boolean);
+    const text = [
+      "Hi Abdallah, I found you through your portfolio.",
+      details.join("\n"),
+      f.message,
+    ].join("\n\n");
+    window.open(
+      `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(text)}`,
+      "_blank",
+      "noopener,noreferrer",
+    );
+    sfx.cheat();
+    setSent({ name: f.name.split(" ")[0], first: madeContact() });
+  };
+  if (sent)
+    return (
+      <div
+        className={`${s.contactMade} ${leaving ? s.leaving : ""}`}
+        style={
+          leaving
+            ? ({
+                ["--ox" as string]: `${leaving.x}px`,
+                ["--oy" as string]: `${leaving.y}px`,
+              } as React.CSSProperties)
+            : undefined
+        }
+        onPointerDown={(e) => !leaving && boom(e)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="made-title"
+      >
+        <div className={s.bills} aria-hidden="true">
+          {bills.map((b, i) => (
+            <i key={i} style={b}>
+              $
+            </i>
+          ))}
+        </div>
+        {leaving && (
+          <div className={s.moneyWall} aria-hidden="true">
+            {wall.map((n, i) => (
+              <i key={i} style={n}>
+                $
+              </i>
+            ))}
+          </div>
+        )}
+        {bursts.map((b) => (
+          <span
+            key={b.id}
+            className={s.burst}
+            style={{ left: b.x, top: b.y }}
+            aria-hidden="true"
+          >
+            <em />
+            {b.notes.map((n, i) => (
+              <i key={i} style={n}>
+                $
+              </i>
+            ))}
+          </span>
+        ))}
+        <p className={s.eyebrow}>Mission complete</p>
+        <h2 id="made-title">Contact made</h2>
+        <p>
+          Nice one, {sent.name}. Your message is on its way to Abdallah&apos;s
+          phone. Expect a reply soon.
+        </p>
+        {sent.first && <b>+{money(100000)}</b>}
+        <small>Wanted level cleared · Respect maxed</small>
+        <button
+          className={s.primary}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={leave}
+          autoFocus
+        >
+          Back to the city <ArrowUpRight size={16} />
+        </button>
+      </div>
+    );
+  return (
+    <div
+      className={`${s.pause} ${s.talk}`}
+      data-lenis-prevent
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="talk-title"
+    >
+      <div className={s.pauseHead}>
+        <p className={s.eyebrow}>New contact · WhatsApp</p>
+        <button className={s.close} onClick={close} aria-label="Close">
+          <X size={22} />
+        </button>
+      </div>
+      <h2 id="talk-title">Let’s talk</h2>
+      <p className={s.talkLead}>
+        Fill this in and WhatsApp opens with your message ready. Just press
+        send.
+      </p>
+      <form className={s.talkForm} onSubmit={send}>
+        <label>
+          Your name *
+          <input name="name" required autoFocus autoComplete="name" />
+        </label>
+        <label>
+          Company
+          <input name="company" autoComplete="organization" />
+        </label>
+        <label>
+          Your role
+          <input name="role" placeholder="CTO, founder, recruiter…" />
+        </label>
+        <label>
+          Email
+          <input name="email" type="email" autoComplete="email" />
+        </label>
+        <label>
+          Looking for *
+          <select
+            name="type"
+            required
+            defaultValue={about ? TALK_TYPES[0] : ""}
+          >
+            <option value="" disabled>
+              Choose one
+            </option>
+            {TALK_TYPES.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Budget
+          <select name="budget" defaultValue="">
+            <option value="">Skip</option>
+            {BUDGETS.map((b) => (
+              <option key={b}>{b}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Timeline
+          <input name="timeline" placeholder="ASAP, next month, Q3…" />
+        </label>
+        <label className={s.talkWide}>
+          Message *
+          <textarea
+            name="message"
+            required
+            rows={4}
+            defaultValue={about ? `I'd like to talk about ${about}.` : ""}
+            placeholder="A few lines about the project or the role"
+          />
+        </label>
+        <button className={s.primary} type="submit">
+          Send on WhatsApp <ArrowUpRight size={16} />
+        </button>
+      </form>
     </div>
   );
 }

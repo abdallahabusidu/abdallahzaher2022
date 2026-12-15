@@ -1,0 +1,119 @@
+/* Page transition: three skewed sunset bars sweep across, then off */
+.wipe {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: all;
+  overflow: hidden;
+}
+.wipe i {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  left: -20%;
+  width: 140%;
+  transform: translateX(-110%) skewX(-14deg);
+  animation: cover 0.5s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.wipe i:nth-child(1) {
+  background: #ffb35c;
+}
+.wipe i:nth-child(2) {
+  background: #ff5fa2;
+  animation-delay: 0.06s;
+}
+.wipe i:nth-child(3) {
+  background: linear-gradient(120deg, #2a1150, #0b0612 70%);
+  animation-delay: 0.12s;
+}
+.wipe b {
+  position: absolute;
+  right: 40px;
+  bottom: 36px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff;
+  font:
+    400 22px/1 var(--display, Impact),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: show 0.2s 0.4s forwards;
+}
+.spin {
+  width: 22px;
+  height: 22px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #ffb35c;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+.out i {
+  transform: translateX(0) skewX(-14deg);
+  animation: uncover 0.6s cubic-bezier(0.7, 0, 0.3, 1) forwards;
+}
+.out i:nth-child(1) {
+  animation-delay: 0.12s;
+}
+.out i:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.out i:nth-child(3) {
+  animation-delay: 0s;
+}
+.out b {
+  opacity: 1;
+  animation: hide 0.15s forwards;
+}
+.out {
+  pointer-events: none;
+}
+@keyframes cover {
+  to {
+    transform: translateX(0) skewX(-14deg);
+  }
+}
+@keyframes uncover {
+  to {
+    transform: translateX(110%) skewX(-14deg);
+  }
+}
+@keyframes show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wipe i,
+  .out i {
+    transform: none;
+    animation: fade 0.2s forwards;
+  }
+  .wipe i:nth-child(-n + 2) {
+    display: none;
+  }
+  .out i {
+    animation-direction: reverse;
+  }
+  .spin {
+    animation: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
