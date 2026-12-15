@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Anton, Mr_Dafoe } from "next/font/google";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -34,6 +34,7 @@ import {
   GamePopups,
   LocationTitle,
   LootLayer,
+  WantedIntro,
   PhoneScreen,
   SkillWheel,
 } from "./Hud";
@@ -121,6 +122,7 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [sound, setSoundState] = useState(false);
   const [scrollStars, setStars] = useState(0);
   const [forcedWanted, setForcedWanted] = useState(false);
+  const [wantedIntro, setWantedIntro] = useState(false);
   const stars = forcedWanted ? MAX_STARS : scrollStars;
   // Line of sight: "seen" while scrolling (white), "losing" just after
   // (flashing white), then "search" (red) once the visitor stops
@@ -132,6 +134,10 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [tip, setTip] = useState(0);
   const [busted, setBusted] = useState(false);
   const [chase, setChase] = useState(false);
+  const runFromCops = useCallback(() => {
+    setWantedIntro(false);
+    setChase(true);
+  }, []);
   const [wheel, setWheel] = useState(false);
   const [toast, setToast] = useState("");
   const [cheats, setCheats] = useState<string[]>([]);
@@ -338,11 +344,9 @@ export default function ViceShell({ children, page, motion }: Props) {
       typed = (typed + e.key.toUpperCase()).slice(-7);
       if (typed.endsWith("WANTED")) {
         typed = "";
-        sfx.busted();
         countCheat();
         setForcedWanted(true);
-        say("Cheat activated: six stars. Run.");
-        setChase(true);
+        setWantedIntro(true);
         return;
       }
       const pay = Object.keys(PAYOUTS).find((c) => typed.endsWith(c));
@@ -611,6 +615,10 @@ export default function ViceShell({ children, page, motion }: Props) {
       <GamePopups />
       <LocationTitle />
       {wheel && <SkillWheel close={() => setWheel(false)} />}
+      {wantedIntro && <WantedIntro done={runFromCops} />}
+      {forcedWanted && !wantedIntro && (
+        <div className={s.pursuit} aria-hidden="true" />
+      )}
       {chase && <Chase done={endChase} />}
       <LootLayer />
 

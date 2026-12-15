@@ -161,6 +161,13 @@ export const sfx = {
     [392, 349.23, 311.13, 233.08].forEach((f, i) =>
       tone(f, i * 0.16, i === 3 ? 1.2 : 0.3, "square", 0.06),
     ),
+  // Wailing police siren, a few rises and falls
+  siren: () => {
+    for (let i = 0; i < 4; i++) {
+      tone(620, i * 0.9, 0.45, "sawtooth", 0.035, 1250);
+      tone(1250, i * 0.9 + 0.45, 0.45, "sawtooth", 0.035, 620);
+    }
+  },
   // Short two-tone chime for a cheat code
   cheat: () => {
     tone(880, 0, 0.1, "square", 0.05);

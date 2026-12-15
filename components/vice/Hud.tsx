@@ -272,6 +272,56 @@ export function Cassette({ id }: { id: string }) {
   );
 }
 
+// ---------- WANTED cheat: poster slam, sirens, helicopter, then the chase
+const BULLETINS = [
+  "ALL UNITS: suspect is a senior engineer, considered highly employable",
+  "Last seen shipping to production on a Friday",
+  "Do not approach without a job offer",
+];
+export function WantedIntro({ done }: { done: () => void }) {
+  useEffect(() => {
+    sfx.siren();
+    const boom = setTimeout(sfx.boom, 350);
+    const end = setTimeout(done, 5200);
+    return () => {
+      clearTimeout(boom);
+      clearTimeout(end);
+    };
+  }, [done]);
+  return (
+    <div
+      className={s.wantedIntro}
+      role="alert"
+      aria-label="Wanted: six stars"
+      onClick={done}
+    >
+      <div className={s.sirenLights} aria-hidden="true" />
+      <div className={s.wantedStars} aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${0.9 + i * 0.18}s` }}>
+            ★
+          </i>
+        ))}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={s.wantedPoster}
+        src="/wanted/poster.webp"
+        alt="Wanted poster: Abdallah, dead or hired, reward $10,000,000"
+      />
+      <div className={s.heli} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/wanted/heli.webp" alt="" />
+        <i />
+      </div>
+      <p className={s.bulletin}>
+        <span>{BULLETINS.join("   ·   ")}</span>
+      </p>
+      <small className={s.wantedSkip}>Click to run</small>
+    </div>
+  );
+}
+
 // ---------- Loot: real-looking pickups hidden on each page
 // anchor: a selector on the page; x/y: where inside it, in %
 const LOOT_SPOTS: Record<

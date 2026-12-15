@@ -3775,3 +3775,227 @@
     height: 54px;
   }
 }
+/* WANTED cheat: poster slam, sirens, helicopter, bulletin */
+.wantedIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 235;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(6, 3, 12, 0.88);
+  animation:
+    bustedIn 0.25s ease-out,
+    wantedOut 0.5s ease-in 4.7s forwards;
+  cursor: pointer;
+}
+.sirenLights,
+.pursuit {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.sirenLights::before,
+.sirenLights::after,
+.pursuit::before,
+.pursuit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: sirenFlash 0.5s steps(1) infinite;
+}
+.sirenLights::before,
+.pursuit::before {
+  background: radial-gradient(
+    ellipse 60% 90% at 0% 50%,
+    rgba(255, 30, 60, 0.75),
+    transparent 70%
+  );
+}
+.sirenLights::after,
+.pursuit::after {
+  background: radial-gradient(
+    ellipse 60% 90% at 100% 50%,
+    rgba(40, 110, 255, 0.75),
+    transparent 70%
+  );
+  animation-delay: -0.25s;
+}
+/* after the intro, a softer siren glow and a searchlight stay on the page */
+.pursuit {
+  z-index: 18;
+  opacity: 0.55;
+}
+.pursuit {
+  background: radial-gradient(
+    circle 180px at var(--sx, 30%) 40%,
+    rgba(255, 255, 230, 0.16),
+    transparent 70%
+  );
+  animation: searchlight 6s ease-in-out infinite alternate;
+}
+.wantedPoster {
+  position: relative;
+  z-index: 2;
+  width: min(380px, 70vw);
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.7));
+  animation: posterSlam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.3s both;
+}
+.wantedStars {
+  position: absolute;
+  top: 7%;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+}
+.wantedStars i {
+  font-size: clamp(30px, 5vw, 54px);
+  font-style: normal;
+  color: #ffbe5c;
+  text-shadow:
+    0 0 18px rgba(255, 190, 92, 0.9),
+    0 3px 0 #8a2bb8;
+  opacity: 0;
+  animation: starPop 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+.heli {
+  position: absolute;
+  top: 6%;
+  z-index: 4;
+  width: min(420px, 60vw);
+  animation: heliFly 3.4s linear 1.4s both;
+}
+.heli img {
+  width: 100%;
+  height: auto;
+  animation: heliBob 0.6s ease-in-out infinite alternate;
+}
+/* the searchlight cone sweeps the page under the helicopter */
+.heli i {
+  position: absolute;
+  left: 14%;
+  top: 70%;
+  width: 260px;
+  height: 70vh;
+  translate: -50% 0;
+  background: linear-gradient(
+    rgba(255, 255, 225, 0.55),
+    rgba(255, 255, 225, 0.05)
+  );
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: top center;
+  animation: coneSweep 1.2s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.bulletin {
+  position: absolute;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font:
+    400 clamp(18px, 2.4vw, 28px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0b0612;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffbe5c 0 24px,
+    #ffd27f 24px 48px
+  );
+  animation: bustedIn 0.3s ease-out 1.2s both;
+}
+.bulletin span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: tickerMove 9s linear 1.2s infinite;
+}
+.wantedSkip {
+  position: absolute;
+  bottom: 2.5%;
+  z-index: 3;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+@keyframes sirenFlash {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes searchlight {
+  0% {
+    --sx: 15%;
+    background-position: -30vw 0;
+  }
+  100% {
+    background-position: 50vw 20vh;
+  }
+}
+@keyframes posterSlam {
+  from {
+    transform: scale(3.2) rotate(-18deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+}
+@keyframes starPop {
+  from {
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes heliFly {
+  from {
+    transform: translateX(80vw);
+  }
+  to {
+    transform: translateX(-90vw);
+  }
+}
+@keyframes heliBob {
+  to {
+    transform: translateY(8px) rotate(-2deg);
+  }
+}
+@keyframes coneSweep {
+  from {
+    rotate: 14deg;
+  }
+  to {
+    rotate: -14deg;
+  }
+}
+@keyframes tickerMove {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes wantedOut {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heli,
+  .sirenLights,
+  .pursuit {
+    display: none;
+  }
+}
