@@ -274,6 +274,8 @@ export default function ViceHome() {
               <img
                 className={s.skyline}
                 src="/art/skyline.webp"
+                srcSet="/art/skyline-m.webp 1280w, /art/skyline.webp 2400w"
+                sizes="100vw"
                 alt="Painted Dubai skyline with Burj Khalifa and Burj Al Arab"
               />
             </div>
@@ -353,7 +355,14 @@ export default function ViceHome() {
                   className={s.frame}
                   aria-label={`Open ${w.title}`}
                 >
-                  <img src={w.image} alt="" loading="lazy" />
+                  <img
+                    src={w.image}
+                    srcSet={`${w.image.replace(".webp", "-m.webp")} 800w, ${w.image} 1800w`}
+                    sizes="(max-width: 768px) 90vw, 40vw"
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <span className={s.frameNo}>
                     {String(i + 1).padStart(2, "0")}
                   </span>

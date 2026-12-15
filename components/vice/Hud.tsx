@@ -1,5 +1,6 @@
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   BarChart3,
   Briefcase,
@@ -16,11 +17,15 @@ import {
   X,
 } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
-import { depositCash, money, useWallet } from "./money";
+import { addMoney, depositCash, money, useWallet } from "./money";
 import {
   ACHIEVEMENTS,
   COLLECTIBLES,
   findCollectible,
+  findLoot,
+  respawnLoot,
+  LOOT,
+  type LootId,
   onPopup,
   popup,
   unlock,
@@ -150,40 +155,177 @@ export function LocationTitle() {
   ) : null;
 }
 
-// ---------- Six-star chase: tap three getaway markers before the timer runs out
+// ---------- Six-star chase: shoot six police vehicles before the timer runs out
+type Cop = {
+  id: number;
+  kind: "car" | "drone" | "bike";
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  lane: number;
+  dead?: boolean;
+};
+const GOAL = 6;
+const LIVES = 3;
+const BOUNTY = 5000;
 export function Chase({ done }: { done: (escaped: boolean) => void }) {
-  const [left, setLeft] = useState(10);
+  const [left, setLeft] = useState(20);
   const [hits, setHits] = useState(0);
-  const [spot, setSpot] = useState([50, 50]);
-  const move = () =>
-    setSpot([12 + Math.random() * 76, 22 + Math.random() * 60]);
+  const [lives, setLives] = useState(LIVES);
+  const [hurt, setHurt] = useState(0);
+  const dead = useRef(new Set<number>());
+  const [cops, setCops] = useState<Cop[]>([]);
+  const [holes, setHoles] = useState<{ id: number; x: number; y: number }[]>(
+    [],
+  );
+  const aim = useRef<HTMLDivElement>(null);
+  const shots = useRef(0);
+  const field = useRef<HTMLDivElement>(null);
+  // the clock
   useEffect(() => {
     const id = setInterval(() => setLeft((l) => l - 1), 1000);
     return () => clearInterval(id);
   }, []);
+  // cops keep coming: up to three at once, each escapes after a moment
   useEffect(() => {
-    if (hits >= 3) done(true);
-    else if (left <= 0) done(false);
-  }, [hits, left, done]);
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const spawn = () => {
+      const kinds = ["car", "drone", "bike"] as const;
+      const kind = kinds[Math.floor(Math.random() * 3)];
+      const cop: Cop = {
+        id: Math.random(),
+        kind,
+        x: 10 + Math.random() * 80,
+        y: kind === "drone" ? 18 + Math.random() * 30 : 80 + Math.random() * 8,
+        dir: Math.random() < 0.5 ? 1 : -1,
+        // cars come down one of four lanes from the horizon
+        lane: [-0.9, -0.35, 0.35, 0.9][Math.floor(Math.random() * 4)],
+      };
+      setCops((c) => [...c, cop]);
+      // a cop nobody shot reaches you: it rams (car, bike) or fires (drone)
+      const escape = setTimeout(
+        () => {
+          setCops((c) => c.filter((x) => x.id !== cop.id || x.dead));
+          if (dead.current.has(cop.id)) return;
+          sfx.boom();
+          setLives((l) => l - 1);
+          setHurt((n) => n + 1);
+        },
+        kind === "car" ? 3000 : 2600,
+      );
+      timers.push(escape, setTimeout(spawn, 900 + Math.random() * 700));
+    };
+    timers.push(setTimeout(spawn, 500));
+    return () => timers.forEach(clearTimeout);
+  }, []);
+  useEffect(() => {
+    if (hits >= GOAL) done(true);
+    else if (left <= 0 || lives <= 0) done(false);
+  }, [hits, left, lives, done]);
+  const fire = (e: React.PointerEvent) => {
+    sfx.shot();
+    aim.current?.animate([{ scale: 1.5 }, { scale: 1 }], {
+      duration: 160,
+      easing: "ease-out",
+    });
+    const id = ++shots.current;
+    setHoles((h) => [...h.slice(-12), { id, x: e.clientX, y: e.clientY }]);
+    setTimeout(() => setHoles((h) => h.filter((x) => x.id !== id)), 1600);
+  };
+  const hit = (cop: Cop) => {
+    if (cop.dead) return;
+    dead.current.add(cop.id);
+    addMoney("cash", BOUNTY);
+    sfx.boom();
+    field.current?.animate(
+      [
+        { translate: "-8px 5px" },
+        { translate: "7px -6px" },
+        { translate: "-4px 3px" },
+        { translate: "0 0" },
+      ],
+      { duration: 300, easing: "ease-out" },
+    );
+    setHits((h) => h + 1);
+    setCops((c) => c.map((x) => (x.id === cop.id ? { ...x, dead: true } : x)));
+    setTimeout(() => setCops((c) => c.filter((x) => x.id !== cop.id)), 900);
+  };
   return (
-    <div className={s.chase} role="dialog" aria-modal="true" aria-label="Chase">
-      <p className={s.chaseHead}>
-        <b>Lose the cops</b>
-        <span>
-          Hit the getaway markers · {hits}/3 · {left}s
-        </span>
-      </p>
-      <button
-        className={s.getaway}
-        style={{ left: `${spot[0]}%`, top: `${spot[1]}%` }}
-        onClick={() => {
-          sfx.click();
-          setHits((h) => h + 1);
-          move();
-        }}
-        aria-label="Getaway marker"
-        autoFocus
-      />
+    <div
+      className={s.chase}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Chase"
+      onPointerDown={fire}
+      onPointerMove={(e) => {
+        if (aim.current)
+          aim.current.style.translate = `${e.clientX}px ${e.clientY}px`;
+      }}
+    >
+      <div ref={field} className={s.chaseField}>
+        <p className={s.chaseHead}>
+          <b>Take out the cops</b>
+          <span>
+            {hits}/{GOAL} down · {left}s ·{" "}
+            <em aria-label={`${lives} lives left`}>
+              {"♥".repeat(Math.max(lives, 0))}
+              <s>{"♥".repeat(LIVES - Math.max(lives, 0))}</s>
+            </em>
+          </span>
+          <small>Shoot them before they reach you · {money(BOUNTY)} each</small>
+        </p>
+        {hurt > 0 && (
+          <i key={hurt} className={s.hurtFlash} aria-hidden="true" />
+        )}
+        {cops.map((c) => (
+          <button
+            key={c.id}
+            className={`${s.cop} ${s[`cop_${c.kind}`]} ${c.dead ? s.copDead : ""}`}
+            style={
+              c.kind === "car"
+                ? { ["--lane" as string]: c.lane }
+                : {
+                    left: `${c.x}%`,
+                    top: `${c.y}%`,
+                    ["--dir" as string]: c.dir,
+                  }
+            }
+            onPointerDown={(e) => {
+              fire(e);
+              e.stopPropagation();
+              hit(c);
+            }}
+            aria-label={`Police ${c.kind}`}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`/wanted/${c.kind}.webp`} alt="" draggable={false} />
+            {c.dead && (
+              <span className={s.explosion} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <b>BOOM</b>
+                <em>+{money(BOUNTY)}</em>
+              </span>
+            )}
+          </button>
+        ))}
+        {holes.map((h) => (
+          <i
+            key={h.id}
+            className={s.bulletHole}
+            style={{ left: h.x, top: h.y }}
+            aria-hidden="true"
+          />
+        ))}
+      </div>
+      <div ref={aim} className={s.crosshair} aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="20" />
+          <circle cx="32" cy="32" r="2.5" />
+          <path d="M32 2v16M32 46v16M2 32h16M46 32h16" />
+        </svg>
+      </div>
     </div>
   );
 }
@@ -264,6 +406,140 @@ export function Cassette({ id }: { id: string }) {
     >
       <Radio size={14} />
     </button>
+  );
+}
+
+// ---------- WANTED cheat: poster slam, sirens, helicopter, then the chase
+const BULLETINS = [
+  "ALL UNITS: suspect is a senior engineer, considered highly employable",
+  "Last seen shipping to production on a Friday",
+  "Do not approach without a job offer",
+];
+export function WantedIntro({ done }: { done: () => void }) {
+  useEffect(() => {
+    sfx.siren();
+    const boom = setTimeout(sfx.boom, 350);
+    const end = setTimeout(done, 5200);
+    return () => {
+      clearTimeout(boom);
+      clearTimeout(end);
+    };
+  }, [done]);
+  return (
+    <div className={s.wantedIntro} role="alert" aria-label="Wanted: six stars">
+      <div className={s.sirenLights} aria-hidden="true" />
+      <div className={s.wantedStars} aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <i key={i} style={{ animationDelay: `${0.9 + i * 0.18}s` }}>
+            ★
+          </i>
+        ))}
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={s.wantedPoster}
+        src="/wanted/poster.webp"
+        alt="Wanted poster: Abdallah, dead or hired, reward $10,000,000"
+      />
+      <div className={s.heli} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/wanted/heli.webp" alt="" />
+        <i />
+      </div>
+      <p className={s.bulletin}>
+        <span>{BULLETINS.join("   ·   ")}</span>
+      </p>
+    </div>
+  );
+}
+
+// ---------- Loot: real-looking pickups hidden on each page
+// anchor: a selector on the page; x/y: where inside it, in %
+const LOOT_SPOTS: Record<
+  string,
+  { id: LootId; anchor: string; x: number; y: number }[]
+> = {
+  "/": [
+    { id: "cash", anchor: "#missions", x: 90, y: 1 },
+    { id: "watch", anchor: "#postcards", x: 8, y: 6 },
+    { id: "chain", anchor: "#story", x: 92, y: 40 },
+  ],
+  "/projects": [{ id: "keys", anchor: "main section", x: 88, y: 4 }],
+  "/work/[slug]": [
+    { id: "gold", anchor: "main", x: 93, y: 30 },
+    { id: "diamond", anchor: "main", x: 5, y: 62 },
+  ],
+};
+
+export function LootLayer() {
+  const { pathname, asPath } = useRouter();
+  const p = useProgress();
+  const [hosts, setHosts] = useState<(HTMLElement | null)[]>([]);
+  // on mission pages each piece lives on one mission only
+  const slug = asPath.split(/[?#]/)[0].split("/")[2];
+  const spots = (LOOT_SPOTS[pathname] ?? []).filter(
+    (sp) =>
+      pathname !== "/work/[slug]" ||
+      (sp.id === "gold" ? slug === "intella" : slug === "eunx"),
+  );
+  useEffect(() => {
+    const found = spots.map((sp) => {
+      const el = document.querySelector<HTMLElement>(sp.anchor);
+      if (el && getComputedStyle(el).position === "static")
+        el.style.position = "relative";
+      return el;
+    });
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setHosts(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [asPath]);
+  const [grabbed, setGrabbed] = useState<string[]>([]);
+  // check for a new round of loot every 20 s
+  useEffect(() => {
+    respawnLoot();
+    const id = setInterval(respawnLoot, 20000);
+    return () => clearInterval(id);
+  }, []);
+  // a new round clears what was grabbed and moves every piece
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (!p.loot.length) setGrabbed([]);
+  }, [p.loot.length]);
+  const shift = (i: number, span: number) =>
+    p.lootRound ? (((p.lootRound * 37 + i * 53) % 100) / 100 - 0.5) * span : 0;
+  return (
+    <>
+      {spots.map((sp, i) => {
+        const host = hosts[i];
+        if (!host || (p.loot.includes(sp.id) && !grabbed.includes(sp.id)))
+          return null;
+        const item = LOOT[sp.id];
+        return createPortal(
+          <button
+            key={sp.id}
+            className={`${s.loot} ${grabbed.includes(sp.id) ? s.lootGrabbed : ""}`}
+            style={{
+              left: `${Math.min(94, Math.max(6, sp.x + shift(i, 60)))}%`,
+              top: `${Math.min(90, Math.max(1, sp.y + shift(i + 3, 40)))}%`,
+            }}
+            onClick={() => {
+              if (grabbed.includes(sp.id)) return;
+              sfx.cheat();
+              setGrabbed((g) => [...g, sp.id]);
+              findLoot(sp.id);
+            }}
+            aria-label={`Pick up: ${item.name}`}
+            title={item.name}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={item.img} alt="" width={72} height={72} />
+            <span>+{money(item.value)}</span>
+          </button>,
+          host,
+          sp.id,
+        );
+      })}
+    </>
   );
 }
 
@@ -393,7 +669,14 @@ function Feed() {
             <b>@abdallah</b> · {m.category.split(" · ")[0]}
           </p>
           <a href={`/work/${m.slug}`}>
-            <img src={m.image} alt={m.title} loading="lazy" />
+            <img
+              src={m.image}
+              srcSet={`${m.image.replace(".webp", "-m.webp")} 800w, ${m.image} 1800w`}
+              sizes="(max-width: 768px) 90vw, 40vw"
+              alt={m.title}
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <p>
             <Heart size={14} /> {(9.4 - i * 1.1).toFixed(1)}k · <b>{m.title}</b>{" "}

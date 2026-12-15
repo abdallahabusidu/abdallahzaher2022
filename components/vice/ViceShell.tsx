@@ -1,7 +1,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Anton, Mr_Dafoe } from "next/font/google";
-import { ReactNode, useEffect, useRef, useState } from "react";
+import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -11,6 +11,7 @@ import {
   Cctv,
   Crosshair,
   Fingerprint,
+  Gamepad2,
   Gem,
   Landmark,
   Shirt,
@@ -19,14 +20,22 @@ import {
   Wallet,
 } from "lucide-react";
 import { setSound, sfx, soundOn } from "./sound";
-import { RadioWheel, TalkForm, openTalk } from "./Overlays";
-import { addMoney, money, useWallet, type Wallet as Accounts } from "./money";
+import { CheatMenu, RadioWheel, TalkForm, openTalk } from "./Overlays";
+import {
+  addMoney,
+  getWallet,
+  money,
+  useWallet,
+  type Wallet as Accounts,
+} from "./money";
 import Collage from "./Collage";
 import {
   Cassette,
   Chase,
   GamePopups,
   LocationTitle,
+  LootLayer,
+  WantedIntro,
   PhoneScreen,
   SkillWheel,
 } from "./Hud";
@@ -70,7 +79,9 @@ const TIPS = [
   "Tip: short on cash? Type CASH, BANK or STASH.",
   "Tip: try GRAVITY or DISCO. Nobody will know.",
   "Tip: five hidden cassettes are scattered around the city.",
-  "Tip: six stars starts a chase. Hit the markers to get away.",
+  "Tip: six stars starts a chase. Take out six cops to get away.",
+  "Tip: loot is hidden around the city. Gold, watches, even car keys.",
+  "Tip: feeling brave? Type WANTED.",
   "Tip: the phone's Stats app shows how much of the site you've completed.",
 ];
 
@@ -110,7 +121,10 @@ let enteredThisLoad = false;
 export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
   const [sound, setSoundState] = useState(false);
-  const [stars, setStars] = useState(0);
+  const [scrollStars, setStars] = useState(0);
+  const [forcedWanted, setForcedWanted] = useState(false);
+  const [wantedIntro, setWantedIntro] = useState(false);
+  const stars = forcedWanted ? MAX_STARS : scrollStars;
   // Line of sight: "seen" while scrolling (white), "losing" just after
   // (flashing white), then "search" (red) once the visitor stops
   const [sight, setSight] = useState<"seen" | "losing" | "search">("search");
@@ -121,6 +135,10 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [tip, setTip] = useState(0);
   const [busted, setBusted] = useState(false);
   const [chase, setChase] = useState(false);
+  const runFromCops = useCallback(() => {
+    setWantedIntro(false);
+    setChase(true);
+  }, []);
   const [wheel, setWheel] = useState(false);
   const [toast, setToast] = useState("");
   const [cheats, setCheats] = useState<string[]>([]);
@@ -299,6 +317,23 @@ export default function ViceShell({ children, page, motion }: Props) {
     return () => removeEventListener("scroll", update);
   }, [page]);
 
+  // Life in the city: every minute or so something happens to your money
+  useEffect(() => {
+    if (loader !== "done") return;
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      timer = setTimeout(
+        () => {
+          if (!document.hidden) cityEvent();
+          next();
+        },
+        15000 + Math.random() * 15000,
+      );
+    };
+    next();
+    return () => clearTimeout(timer);
+  }, [loader]);
+
   // Cheat codes: the last few letters typed outside a form field
   useEffect(() => {
     let typed = "";
@@ -308,6 +343,13 @@ export default function ViceShell({ children, page, motion }: Props) {
       if (e.key === "Escape") setBusted(false);
       if (!/^[a-z]$/i.test(e.key)) return;
       typed = (typed + e.key.toUpperCase()).slice(-7);
+      if (typed.endsWith("WANTED")) {
+        typed = "";
+        countCheat();
+        setForcedWanted(true);
+        setWantedIntro(true);
+        return;
+      }
       const pay = Object.keys(PAYOUTS).find((c) => typed.endsWith(c));
       if (pay) {
         typed = "";
@@ -351,6 +393,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   const endChase = (escaped: boolean) => {
     setChase(false);
+    setForcedWanted(false);
     if (escaped) {
       sfx.cheat();
       unlock("escaped");
@@ -398,6 +441,7 @@ export default function ViceShell({ children, page, motion }: Props) {
   // Radio: switching stations also turns the sound on
   const [radioOpen, setRadioOpen] = useState(false);
   const [talk, setTalk] = useState<string | null>(null);
+  const [cheatBook, setCheatBook] = useState(false);
   useEffect(() => {
     const open = (e: Event) => setTalk((e as CustomEvent<string>).detail);
     addEventListener("vice-talk", open);
@@ -520,6 +564,14 @@ export default function ViceShell({ children, page, motion }: Props) {
             </span>
           </button>
           <button
+            className={s.radio}
+            onClick={() => setCheatBook(true)}
+            aria-label="Show cheat codes"
+            title="Cheat codes"
+          >
+            <Gamepad2 size={16} />
+          </button>
+          <button
             className={`${s.radio} ${s.wheelButton}`}
             onClick={() => setWheel(true)}
             aria-label="Open the skills wheel"
@@ -573,7 +625,13 @@ export default function ViceShell({ children, page, motion }: Props) {
       <GamePopups />
       <LocationTitle />
       {wheel && <SkillWheel close={() => setWheel(false)} />}
+      {cheatBook && <CheatMenu close={() => setCheatBook(false)} />}
+      {wantedIntro && <WantedIntro done={runFromCops} />}
+      {forcedWanted && !wantedIntro && (
+        <div className={s.pursuit} aria-hidden="true" />
+      )}
       {chase && <Chase done={endChase} />}
+      <LootLayer />
 
       {talk !== null && <TalkForm about={talk} close={() => setTalk(null)} />}
       {radioOpen && (
@@ -655,7 +713,7 @@ function MoneyHud() {
     <ul className={s.money}>
       {ACCOUNTS.map(({ key, icon: Icon, color, fill }) => (
         <li key={key} style={{ ["--ring" as string]: color }}>
-          <b>{money(w[key])}</b>
+          <MoneyLine value={w[key]} />
           <i
             aria-label={key}
             style={{ ["--fill" as string]: `${fill * 360}deg` }}
@@ -666,6 +724,111 @@ function MoneyHud() {
       ))}
     </ul>
   );
+}
+
+// An amount that counts to its new value, flashing green up or red down
+function MoneyLine({ value }: { value: number }) {
+  const [shown, setShown] = useState(value);
+  const [change, setChange] = useState<{ d: number; id: number } | null>(null);
+  const prev = useRef(value);
+  const born = useRef(0);
+  useEffect(() => {
+    born.current = performance.now();
+  }, []);
+  useEffect(() => {
+    const from = prev.current;
+    prev.current = value;
+    // the saved wallet arriving right after load is not a change
+    if (from === value || performance.now() - born.current < 800) {
+      setShown(value);
+      return;
+    }
+    setChange({ d: value - from, id: Math.random() });
+    const t0 = performance.now();
+    let raf = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 900);
+      setShown(from + (value - from) * (1 - (1 - k) ** 3));
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    const done = setTimeout(() => setChange(null), 1600);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(done);
+      setShown(value);
+    };
+  }, [value]);
+  const tone = change ? (change.d > 0 ? s.moneyUp : s.moneyDown) : "";
+  return (
+    <span className={s.moneyLine}>
+      {change && (
+        <em key={change.id} className={tone}>
+          {change.d > 0 ? "+" : "−"}
+          {money(Math.abs(change.d))}
+        </em>
+      )}
+      <b key={change?.id} className={tone}>
+        {money(shown)}
+      </b>
+    </span>
+  );
+}
+
+// Random city events: lucky finds, muggings and fines
+const FINDS = [
+  "Found cash in the back of a taxi",
+  "A tourist dropped their wallet in JBR",
+  "Won a bet on the camel race",
+  "Freelance invoice finally paid",
+  "Found a winning scratch card on the Metro",
+  "Crypto pump. Sold at the top",
+];
+const ROBBERIES = [
+  "Pickpocketed in the Gold Souk",
+  "Mugged in a Deira back alley",
+  "Scammed by a fake recruiter",
+  "Lost a poker game on a yacht",
+];
+const FINES = [
+  ["Speed camera on Sheikh Zayed Road", 1000],
+  ["Parked in a disabled bay at the mall", 750],
+  ["Unpaid Salik toll gates", 300],
+  ["Jaywalking on JBR Walk", 400],
+] as const;
+const pick = <T,>(a: readonly T[]) => a[Math.floor(Math.random() * a.length)];
+function cityEvent() {
+  const { cash } = getWallet();
+  const r = Math.random();
+  if (r < 0.5) {
+    const amount = Math.round((200 + Math.random() * 4800) / 50) * 50;
+    addMoney("cash", amount);
+    sfx.click();
+    popup({
+      kind: "notify",
+      app: "Lucky find",
+      text: `${pick(FINDS)}: +${money(amount)}`,
+    });
+  } else if (r < 0.75 && cash > 0) {
+    const cut = Math.round((cash * (0.1 + Math.random() * 0.25)) / 50) * 50;
+    const amount = Math.min(cash, Math.max(100, cut));
+    addMoney("cash", -amount);
+    sfx.busted();
+    popup({
+      kind: "notify",
+      app: "Robbed",
+      text: `${pick(ROBBERIES)}: −${money(amount)}`,
+    });
+  } else {
+    const [what, amount] = pick(FINES);
+    addMoney(cash >= amount ? "cash" : "bank", -amount);
+    sfx.whoosh();
+    popup({
+      kind: "notify",
+      app: "Dubai Police",
+      text: `${what}: −${money(amount)} fine`,
+    });
+  }
 }
 
 // Contact as an in-game phone with apps that open inside it

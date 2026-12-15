@@ -231,7 +231,7 @@
     400 26px/1 var(--display),
     Impact,
     sans-serif;
-  color: #6bff8f;
+  color: #ff3b4f;
   text-shadow: 2px 2px 0 #0b0612;
   animation: bustedFade 0.6s 1.2s both;
 }
@@ -3620,4 +3620,758 @@
 }
 .passedScreen > :not(.bills) {
   position: relative;
+}
+/* Money HUD: amounts count to the new value, green up, red down */
+.moneyLine {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.money .moneyLine b.moneyUp {
+  color: #4ade80;
+  animation: moneyBump 0.5s ease-out;
+}
+.money .moneyLine b.moneyDown {
+  color: #ff4d5e;
+  animation: moneyShake 0.45s ease-out;
+}
+.moneyLine em {
+  position: absolute;
+  right: 100%;
+  margin-right: 10px;
+  font:
+    400 20px/1 var(--display),
+    Impact,
+    sans-serif;
+  font-style: normal;
+  white-space: nowrap;
+  text-shadow: 0 2px 0 #0b0612;
+  animation: moneyFloat 1.6s ease-out forwards;
+}
+.moneyLine em.moneyUp {
+  color: #4ade80;
+}
+.moneyLine em.moneyDown {
+  color: #ff4d5e;
+}
+@keyframes moneyBump {
+  40% {
+    scale: 1.25;
+  }
+}
+@keyframes moneyShake {
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+@keyframes moneyFloat {
+  0% {
+    opacity: 0;
+    translate: 12px 0;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+}
+
+/* Loot: glossy pickups that bob and glow */
+.loot {
+  position: absolute;
+  z-index: 6;
+  display: grid;
+  justify-items: center;
+  width: 84px;
+  padding: 0;
+  translate: -50% 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  animation: lootBob 2.4s ease-in-out infinite alternate;
+}
+.loot img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(255, 190, 92, 0.75))
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.5));
+  transition: scale 0.2s;
+}
+.loot::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  background: radial-gradient(rgba(255, 220, 140, 0.45), transparent 70%);
+  animation: lootPulse 1.6s ease-in-out infinite;
+}
+.loot span {
+  margin-top: -4px;
+  padding: 2px 8px;
+  font:
+    400 15px/1.2 var(--display),
+    Impact,
+    sans-serif;
+  color: #4ade80;
+  background: rgba(11, 6, 18, 0.75);
+  border-radius: 999px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.loot:hover img,
+.loot:focus-visible img {
+  scale: 1.15;
+}
+.loot:hover span,
+.loot:focus-visible span {
+  opacity: 1;
+}
+.loot.lootGrabbed {
+  pointer-events: none;
+  animation: lootGrab 0.8s cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+.loot.lootGrabbed span {
+  opacity: 1;
+}
+@keyframes lootBob {
+  to {
+    transform: translateY(-10px) rotate(4deg);
+  }
+}
+@keyframes lootPulse {
+  50% {
+    transform: scale(1.3);
+    opacity: 0.4;
+  }
+}
+@keyframes lootGrab {
+  30% {
+    transform: translateY(-30px) scale(1.4);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-140px) scale(0.3);
+    opacity: 0;
+  }
+}
+@media (max-width: 640px) {
+  .loot {
+    width: 64px;
+  }
+  .loot img {
+    width: 54px;
+    height: 54px;
+  }
+}
+/* WANTED cheat: poster slam, sirens, helicopter, bulletin */
+.wantedIntro {
+  position: fixed;
+  inset: 0;
+  z-index: 235;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(6, 3, 12, 0.88);
+  animation:
+    bustedIn 0.25s ease-out,
+    wantedOut 0.5s ease-in 4.7s forwards;
+  cursor: pointer;
+}
+.sirenLights,
+.pursuit {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.sirenLights::before,
+.sirenLights::after,
+.pursuit::before,
+.pursuit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  animation: sirenFlash 0.5s steps(1) infinite;
+}
+.sirenLights::before,
+.pursuit::before {
+  background: radial-gradient(
+    ellipse 60% 90% at 0% 50%,
+    rgba(255, 30, 60, 0.75),
+    transparent 70%
+  );
+}
+.sirenLights::after,
+.pursuit::after {
+  background: radial-gradient(
+    ellipse 60% 90% at 100% 50%,
+    rgba(40, 110, 255, 0.75),
+    transparent 70%
+  );
+  animation-delay: -0.25s;
+}
+/* after the intro, a softer siren glow and a searchlight stay on the page */
+.pursuit {
+  z-index: 18;
+  opacity: 0.55;
+}
+.pursuit {
+  background: radial-gradient(
+    circle 180px at var(--sx, 30%) 40%,
+    rgba(255, 255, 230, 0.16),
+    transparent 70%
+  );
+  animation: searchlight 6s ease-in-out infinite alternate;
+}
+.wantedPoster {
+  position: relative;
+  z-index: 2;
+  width: min(380px, 70vw);
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgba(0, 0, 0, 0.7));
+  animation: posterSlam 0.55s cubic-bezier(0.2, 1.4, 0.4, 1) 0.3s both;
+}
+.wantedStars {
+  position: absolute;
+  top: 7%;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+}
+.wantedStars i {
+  font-size: clamp(30px, 5vw, 54px);
+  font-style: normal;
+  color: #ffbe5c;
+  text-shadow:
+    0 0 18px rgba(255, 190, 92, 0.9),
+    0 3px 0 #8a2bb8;
+  opacity: 0;
+  animation: starPop 0.35s cubic-bezier(0.2, 1.8, 0.4, 1) both;
+}
+.heli {
+  position: absolute;
+  top: 6%;
+  z-index: 4;
+  width: min(420px, 60vw);
+  animation: heliFly 3.4s linear 1.4s both;
+}
+.heli img {
+  width: 100%;
+  height: auto;
+  animation: heliBob 0.6s ease-in-out infinite alternate;
+}
+/* the searchlight cone sweeps the page under the helicopter */
+.heli i {
+  position: absolute;
+  left: 14%;
+  top: 70%;
+  width: 260px;
+  height: 70vh;
+  translate: -50% 0;
+  background: linear-gradient(
+    rgba(255, 255, 225, 0.55),
+    rgba(255, 255, 225, 0.05)
+  );
+  clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+  transform-origin: top center;
+  animation: coneSweep 1.2s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.bulletin {
+  position: absolute;
+  bottom: 8%;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  margin: 0;
+  padding: 10px 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font:
+    400 clamp(18px, 2.4vw, 28px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0b0612;
+  background: repeating-linear-gradient(
+    -45deg,
+    #ffbe5c 0 24px,
+    #ffd27f 24px 48px
+  );
+  animation: bustedIn 0.3s ease-out 1.2s both;
+}
+.bulletin span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: tickerMove 9s linear 1.2s infinite;
+}
+.wantedSkip {
+  position: absolute;
+  bottom: 2.5%;
+  z-index: 3;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+@keyframes sirenFlash {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes searchlight {
+  0% {
+    --sx: 15%;
+    background-position: -30vw 0;
+  }
+  100% {
+    background-position: 50vw 20vh;
+  }
+}
+@keyframes posterSlam {
+  from {
+    transform: scale(3.2) rotate(-18deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(-3deg);
+    opacity: 1;
+  }
+}
+@keyframes starPop {
+  from {
+    transform: scale(0) rotate(-90deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes heliFly {
+  from {
+    transform: translateX(80vw);
+  }
+  to {
+    transform: translateX(-90vw);
+  }
+}
+@keyframes heliBob {
+  to {
+    transform: translateY(8px) rotate(-2deg);
+  }
+}
+@keyframes coneSweep {
+  from {
+    rotate: 14deg;
+  }
+  to {
+    rotate: -14deg;
+  }
+}
+@keyframes tickerMove {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes wantedOut {
+  to {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .heli,
+  .sirenLights,
+  .pursuit {
+    display: none;
+  }
+}
+/* Cheat book */
+.cheatBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(6, 3, 12, 0.6);
+  backdrop-filter: blur(6px);
+  animation: bustedIn 0.2s ease-out;
+}
+.cheatMenu {
+  width: min(520px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 24px 26px;
+  color: #fff;
+  background: rgba(16, 8, 28, 0.95);
+  border: 1px solid rgba(255, 190, 92, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+.cheatHint {
+  margin: 8px 0 14px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.65);
+}
+.cheatMenu ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cheatMenu li {
+  display: grid;
+  grid-template-columns: 92px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+}
+.cheatMenu code {
+  font:
+    400 18px/1 var(--display),
+    Impact,
+    sans-serif;
+  letter-spacing: 0.06em;
+  color: #ffbe5c;
+}
+.cheatMenu span {
+  font-size: 14px;
+  color: #ecebf5;
+}
+.cheatMenu li button {
+  padding: 7px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #0b0612;
+  background: linear-gradient(90deg, #ffbe5c, #ff5fa2);
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
+}
+/* Chase as a shooting gallery: crosshair, cop vehicles, explosions */
+.chase {
+  background:
+    radial-gradient(ellipse at 50% 70%, transparent 40%, rgba(6, 3, 12, 0.75)),
+    url("/wanted/road.webp") center 70% / cover;
+  animation: bustedIn 0.4s ease-out;
+  /* clip, not hidden: a hidden box scrolls to whatever cop gets focus */
+  overflow: clip;
+  cursor: none;
+  user-select: none;
+  touch-action: none;
+}
+.chaseHead {
+  pointer-events: none;
+}
+.crosshair {
+  position: fixed;
+  left: -32px;
+  top: -32px;
+  z-index: 5;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  translate: 50vw 50vh;
+}
+.crosshair svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #ff3b4f;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(255, 59, 79, 0.9));
+}
+@media (hover: none) {
+  .crosshair {
+    display: none;
+  }
+}
+.cop {
+  position: absolute;
+  z-index: 2;
+  width: clamp(120px, 14vw, 200px);
+  padding: 0;
+  background: none;
+  border: 0;
+  translate: -50% -50%;
+  cursor: none;
+}
+.cop img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.6));
+  pointer-events: none;
+}
+/* cars and bikes drive across, drones drop in and hover */
+/* cars race toward the camera from the vanishing point, down their lane */
+.cop_car {
+  left: 50%;
+  top: 73%;
+  width: clamp(150px, 18vw, 260px);
+  animation: copApproach 3s ease-in forwards;
+}
+/* bikes cut across the near road, side on */
+.cop_bike {
+  animation: copDrive 2.2s linear forwards;
+}
+@keyframes copApproach {
+  from {
+    transform: translate(calc(var(--lane) * 3vw), 0) scale(0.25);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  to {
+    transform: translate(calc(var(--lane) * 46vw), 30vh) scale(1.5);
+  }
+}
+.cop_bike img {
+  transform: scaleX(calc(var(--dir) * -1));
+}
+.cop_drone {
+  width: clamp(90px, 10vw, 140px);
+  animation: copHover 2.6s ease-in-out forwards;
+}
+@keyframes copDrive {
+  from {
+    transform: translateX(calc(var(--dir) * -60vw));
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 1;
+  }
+  to {
+    transform: translateX(calc(var(--dir) * 60vw));
+    opacity: 0;
+  }
+}
+@keyframes copHover {
+  0% {
+    transform: translateY(-40vh);
+  }
+  20% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translate(-14px, 8px);
+  }
+  60% {
+    transform: translate(14px, -6px);
+  }
+  85% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-40vh);
+    opacity: 0;
+  }
+}
+/* a hit: the vehicle freezes, flashes white and burns away */
+.cop.copDead {
+  pointer-events: none;
+  animation-play-state: paused;
+}
+.copDead img {
+  animation: copBurn 0.9s ease-out forwards;
+}
+@keyframes copBurn {
+  0% {
+    filter: brightness(4) saturate(0);
+  }
+  30% {
+    filter: brightness(0.4) sepia(1) hue-rotate(-30deg);
+    transform: rotate(-8deg) translateY(-14px);
+  }
+  100% {
+    filter: brightness(0.1);
+    transform: rotate(14deg) translateY(30px) scale(0.7);
+    opacity: 0;
+  }
+}
+.explosion {
+  position: absolute;
+  inset: -30%;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.explosion i {
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff7c2 0 15%,
+    #ffbe3c 30%,
+    #ff4d1f 55%,
+    rgba(60, 20, 20, 0.6) 70%,
+    transparent 72%
+  );
+  animation: boomBall 0.8s ease-out forwards;
+}
+.explosion i:nth-child(2) {
+  left: 10%;
+  top: 20%;
+  width: 40%;
+  animation-delay: 0.08s;
+}
+.explosion i:nth-child(3) {
+  right: 8%;
+  bottom: 18%;
+  width: 45%;
+  animation-delay: 0.15s;
+}
+.explosion b {
+  position: relative;
+  font:
+    400 clamp(28px, 3.4vw, 48px) / 1 var(--display),
+    Impact,
+    sans-serif;
+  color: #ffe066;
+  text-shadow:
+    0 3px 0 #b3122a,
+    0 0 20px rgba(255, 120, 40, 0.9);
+  animation: boomWord 0.8s cubic-bezier(0.2, 1.8, 0.4, 1) forwards;
+}
+@keyframes boomBall {
+  from {
+    transform: scale(0.1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.8);
+    opacity: 0;
+  }
+}
+@keyframes boomWord {
+  from {
+    transform: scale(0) rotate(-20deg);
+  }
+  50% {
+    transform: scale(1.2) rotate(6deg);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 0;
+  }
+}
+.bulletHole {
+  position: fixed;
+  z-index: 1;
+  width: 16px;
+  height: 16px;
+  margin: -8px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #0b0612 30%,
+    rgba(40, 30, 40, 0.8) 45%,
+    rgba(255, 255, 255, 0.35) 55%,
+    transparent 70%
+  );
+  pointer-events: none;
+  animation: holeFade 1.6s ease-in forwards;
+}
+@keyframes holeFade {
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.chaseShake {
+  animation: screenShake 0.3s ease-out;
+}
+@keyframes screenShake {
+  20% {
+    transform: translate(-8px, 5px);
+  }
+  40% {
+    transform: translate(7px, -6px);
+  }
+  60% {
+    transform: translate(-5px, 3px);
+  }
+  80% {
+    transform: translate(3px, -2px);
+  }
+}
+/* full-size so the shake (a transform) keeps the cops' % positions */
+.chaseField {
+  position: absolute;
+  inset: 0;
+}
+/* chase HUD: lives, bounty, getting hit */
+.chaseHead em {
+  margin-left: 4px;
+  font-style: normal;
+  color: #ff3b4f;
+  letter-spacing: 2px;
+}
+.chaseHead em s {
+  text-decoration: none;
+  color: rgba(255, 255, 255, 0.25);
+}
+.chaseHead small {
+  margin-top: 4px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.75);
+}
+.explosion em {
+  position: absolute;
+  top: -10%;
+  font: 800 18px/1 inherit;
+  font-style: normal;
+  color: #5cff9d;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+  animation: bountyUp 0.9s ease-out forwards;
+}
+@keyframes bountyUp {
+  to {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+.hurtFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  box-shadow: inset 0 0 160px 40px rgba(255, 20, 40, 0.85);
+  animation: hurt 0.6s ease-out forwards;
+}
+@keyframes hurt {
+  from {
+    background: rgba(255, 20, 40, 0.3);
+  }
+  to {
+    opacity: 0;
+  }
 }

@@ -19,17 +19,23 @@ export function hasWebGL() {
 // page: inner pages sit on the night scene
 type Props = { motion: boolean; onReady: () => void; page?: boolean };
 
+// Phones: the shader runs on every pixel, so render at 1x, ~30fps, and
+// sample half-size paintings. The painted look survives; the battery too.
+const phone = () => matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+
 export default function ViceScene({ motion, onReady, page }: Props) {
   if (!hasWebGL()) return null; // the CSS key-art poster stays as fallback
+  const small = phone();
   return (
     <Canvas
       orthographic
       camera={{ position: [0, 0, 5], zoom: 1 }}
-      dpr={[1, 1.5]} // full-screen fragment shader: 1.5 is the sweet spot (guide ch. 10)
-      frameloop={motion ? "always" : "demand"}
-      gl={{ antialias: false, alpha: false }}
+      dpr={small ? 1 : [1, 1.5]} // full-screen fragment shader: 1.5 is the sweet spot (guide ch. 10)
+      frameloop={motion && !small ? "always" : "demand"}
+      gl={{ antialias: false, alpha: false, powerPreference: "low-power" }}
     >
-      <KeyArt motion={motion} page={!!page} onReady={onReady} />
+      <KeyArt motion={motion} page={!!page} onReady={onReady} small={small} />
+      {motion && small && <Tick fps={30} />}
     </Canvas>
   );
 }
@@ -117,19 +123,32 @@ void main() {
 }
 `;
 
+// a capped frame clock for frameloop="demand"
+function Tick({ fps }: { fps: number }) {
+  const invalidate = useThree((s) => s.invalidate);
+  useEffect(() => {
+    const id = setInterval(() => invalidate(), 1000 / fps);
+    return () => clearInterval(id);
+  }, [invalidate, fps]);
+  return null;
+}
+
 function KeyArt({
   motion,
   page,
   onReady,
+  small,
 }: {
   motion: boolean;
   page: boolean;
   onReady: () => void;
+  small: boolean;
 }) {
+  const v = small ? "-m" : "";
   const [day, night, boss] = useLoader(THREE.TextureLoader, [
-    "/art/key-hero.webp",
-    "/art/key-night.webp",
-    "/art/key-boss.webp",
+    `/art/key-hero${v}.webp`,
+    `/art/key-night${v}.webp`,
+    `/art/key-boss${v}.webp`,
   ]);
   const size = useThree((s) => s.size);
   const mat = useRef<THREE.ShaderMaterial>(null!);

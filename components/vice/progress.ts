@@ -6,6 +6,9 @@ export type Progress = {
   missions: string[];
   achievements: string[];
   collectibles: string[];
+  loot: string[];
+  lootRound: number;
+  lootBack: number;
   cheats: number;
   earned: number;
   since: number;
@@ -30,6 +33,7 @@ export const ACHIEVEMENTS = {
   phone: ["Always Online", "Opened an app on the phone"],
   skills: ["Loadout", "Picked a skill from the wheel"],
   contact: ["Made Contact", "Sent Abdallah a message"],
+  looter: ["Big Score", "Found every piece of hidden loot"],
 } as const;
 export type AchievementId = keyof typeof ACHIEVEMENTS;
 export const COLLECTIBLES = [
@@ -45,6 +49,9 @@ const START: Progress = {
   missions: [],
   achievements: [],
   collectibles: [],
+  loot: [],
+  lootRound: 0,
+  lootBack: 0,
   cheats: 0,
   earned: 0,
   since: 0,
@@ -90,6 +97,46 @@ export function unlock(id: AchievementId) {
   save({ ...state, achievements: [...state.achievements, id] });
   const [title, detail] = ACHIEVEMENTS[id];
   popup({ kind: "achievement", title, detail });
+}
+
+// Hidden loot around the site: each piece pays into the stash once
+export const LOOT = {
+  cash: { name: "Stack of cash", value: 10000, img: "/loot/cash.webp" },
+  watch: { name: "Diamond watch", value: 25000, img: "/loot/watch.webp" },
+  chain: { name: "Gold chain", value: 15000, img: "/loot/chain.webp" },
+  keys: { name: "Supercar keys", value: 75000, img: "/loot/keys.webp" },
+  gold: { name: "Gold bars", value: 50000, img: "/loot/gold.webp" },
+  diamond: { name: "Pink diamond", value: 100000, img: "/loot/diamond.webp" },
+} as const;
+export type LootId = keyof typeof LOOT;
+export function findLoot(id: LootId) {
+  load();
+  if (state.loot.includes(id)) return;
+  const { name, value } = LOOT[id];
+  addMoney("stash", value);
+  save({ ...state, loot: [...state.loot, id], earned: state.earned + value });
+  popup({
+    kind: "notify",
+    app: "Loot",
+    text: `${name} · +$${value.toLocaleString("en-US")} to your stash (${state.loot.length}/${Object.keys(LOOT).length})`,
+  });
+  if (state.loot.length >= Object.keys(LOOT).length) {
+    unlock("looter");
+    // a new round drops in somewhere else a few minutes later
+    save({ ...state, lootBack: Date.now() + 4 * 60 * 1000 });
+  }
+}
+
+// Called every so often: brings the loot back once its timer is up
+export function respawnLoot() {
+  load();
+  if (!state.lootBack || Date.now() < state.lootBack) return;
+  save({ ...state, loot: [], lootBack: 0, lootRound: state.lootRound + 1 });
+  popup({
+    kind: "notify",
+    app: "Loot",
+    text: "Fresh loot just dropped somewhere in the city",
+  });
 }
 
 // The real goal of the site: pays a big bonus the first time
