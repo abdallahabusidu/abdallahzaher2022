@@ -308,6 +308,10 @@ export default function ViceHome() {
                   {t("Start a project", "ابدأ مشروعاً")}{" "}
                   <ArrowUpRight size={16} />
                 </a>
+                <Link href="/cv" className={s.secondary}>
+                  {t("Read my CV", "اقرأ سيرتي الذاتية")}{" "}
+                  <ArrowUpRight size={16} />
+                </Link>
               </div>
             </div>
 

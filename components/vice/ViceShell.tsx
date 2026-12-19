@@ -620,6 +620,7 @@ export default function ViceShell({ children, page, motion }: Props) {
           <Link href="/#missions">{t("Missions", "المهمات")}</Link>
           <Link href="/#story">{t("Story", "القصة")}</Link>
           <Link href="/projects">{t("Archive", "الأرشيف")}</Link>
+          <Link href="/cv">{t("CV", "السيرة")}</Link>
           <button
             className={s.soundToggle}
             onClick={toggleSound}
