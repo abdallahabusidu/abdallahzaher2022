@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { Anton, Mr_Dafoe } from "next/font/google";
+import { Anton, Lalezar, Mr_Dafoe } from "next/font/google";
 import {
   ReactNode,
   useCallback,
@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { track } from "@vercel/analytics";
 import { setSound, sfx, soundOn } from "./sound";
+import { setLang, useLang } from "./lang";
 import { CheatMenu, RadioWheel, TalkForm, openTalk } from "./Overlays";
 import {
   addMoney,
@@ -58,6 +59,14 @@ const display = Anton({
   weight: "400",
   subsets: ["latin"],
   variable: "--display",
+});
+
+// Arabic display face for the Arabic version (only downloaded when used)
+const arabic = Lalezar({
+  weight: "400",
+  subsets: ["arabic", "latin"],
+  variable: "--ar-display",
+  preload: false,
 });
 
 // neon script for the intro's city name
@@ -141,6 +150,10 @@ let enteredThisLoad = false;
 
 export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
+  const { lang, t } = useLang();
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
   // null on the server, then the real answer once in the browser
   const phone = useSyncExternalStore<boolean | null>(
     noSubscribe,
@@ -492,7 +505,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   return (
     <div
-      className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""} ${cheats.map((c) => s[`cheat${c}`]).join(" ")}`}
+      className={`${s.site} ${display.variable} ${script.variable} ${arabic.variable} ${lang === "ar" ? s.ar : ""} ${ready ? s.ready : ""} ${page ? s.pageMode : ""} ${cheats.map((c) => s[`cheat${c}`]).join(" ")}`}
     >
       <div className={s.world} aria-hidden="true">
         {phone === true && (
@@ -604,9 +617,9 @@ export default function ViceShell({ children, page, motion }: Props) {
           </svg>
         </Link>
         <nav aria-label="Main navigation">
-          <Link href="/#missions">Missions</Link>
-          <Link href="/#story">Story</Link>
-          <Link href="/projects">Archive</Link>
+          <Link href="/#missions">{t("Missions", "المهمات")}</Link>
+          <Link href="/#story">{t("Story", "القصة")}</Link>
+          <Link href="/projects">{t("Archive", "الأرشيف")}</Link>
           <button
             className={s.soundToggle}
             onClick={toggleSound}
@@ -651,8 +664,18 @@ export default function ViceShell({ children, page, motion }: Props) {
           >
             FM
           </button>
+          <button
+            className={s.radio}
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            aria-label={
+              lang === "ar" ? "Switch to English" : "التبديل إلى العربية"
+            }
+            lang={lang === "ar" ? "en" : "ar"}
+          >
+            {lang === "ar" ? "EN" : "ع"}
+          </button>
           <button className={s.navCta} onClick={() => openTalk()}>
-            Let’s talk
+            {t("Let’s talk", "تواصل")}
           </button>
         </nav>
       </header>
@@ -739,7 +762,7 @@ export default function ViceShell({ children, page, motion }: Props) {
         </div>
       )}
 
-      <main>{children}</main>
+      <main dir={lang === "ar" ? "rtl" : undefined}>{children}</main>
     </div>
   );
 }
@@ -924,12 +947,16 @@ function PhonePopup({ close }: { close: () => void }) {
 
 // Contact as an in-game phone with apps that open inside it
 export function ViceContact() {
+  const { t } = useLang();
   return (
     <section className={s.contact} id="contact" aria-labelledby="contact-title">
       <div>
-        <p className={s.eyebrow}>Next chapter</p>
+        <p className={s.eyebrow}>{t("Next chapter", "الفصل القادم")}</p>
         <h2 id="contact-title">
-          Let’s build <span className={s.gradient}>something loud.</span>
+          {t("Let’s build", "لنبنِ")}{" "}
+          <span className={s.gradient}>
+            {t("something loud.", "شيئاً يُحدث ضجة.")}
+          </span>
         </h2>
         <p className={s.copy}>
           © {new Date().getFullYear()} Abdallah Zaher <Cassette id="contact" />
