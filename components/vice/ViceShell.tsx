@@ -1,7 +1,14 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { Anton, Mr_Dafoe } from "next/font/google";
-import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import {
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -59,6 +66,11 @@ const script = Mr_Dafoe({
 
 // WebGL loads after the page; the CSS sunset is the poster until then (guide ch. 10–12)
 const ViceScene = dynamic(() => import("./ViceScene"), { ssr: false });
+// Phones get the painted (non-WebGL) world: no three.js, no shader
+const PaintedWorld = dynamic(() => import("./PaintedWorld"), { ssr: false });
+const isPhone = () =>
+  matchMedia("(max-width: 768px), (pointer: coarse)").matches;
+const noSubscribe = () => () => {};
 
 const LOAD_MS = 3000;
 
@@ -120,6 +132,13 @@ let enteredThisLoad = false;
 
 export default function ViceShell({ children, page, motion }: Props) {
   const [ready, setReady] = useState(false);
+  // null on the server, then the real answer once in the browser
+  const phone = useSyncExternalStore<boolean | null>(
+    noSubscribe,
+    isPhone,
+    () => null,
+  );
+  const onWorldReady = useCallback(() => setReady(true), []);
   const [sound, setSoundState] = useState(false);
   const [scrollStars, setStars] = useState(0);
   const [forcedWanted, setForcedWanted] = useState(false);
@@ -457,7 +476,12 @@ export default function ViceShell({ children, page, motion }: Props) {
       className={`${s.site} ${display.variable} ${script.variable} ${ready ? s.ready : ""} ${page ? s.pageMode : ""} ${cheats.map((c) => s[`cheat${c}`]).join(" ")}`}
     >
       <div className={s.world} aria-hidden="true">
-        <ViceScene motion={motion} page={page} onReady={() => setReady(true)} />
+        {phone === true && (
+          <PaintedWorld motion={motion} page={page} onReady={onWorldReady} />
+        )}
+        {phone === false && (
+          <ViceScene motion={motion} page={page} onReady={onWorldReady} />
+        )}
       </div>
 
       {loader !== "done" && (
