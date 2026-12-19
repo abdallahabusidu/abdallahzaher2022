@@ -9,6 +9,8 @@ import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
 import { track } from "@vercel/analytics";
 import { sfx } from "./sound";
 import { POSTCARDS } from "./Collage";
+import { useLang } from "./lang";
+import { MISSIONS_AR, POSTCARDS_AR, ROLES_AR } from "../../data/ar";
 import { CityMap, PauseMenu } from "./Overlays";
 import { Cassette } from "./Hud";
 import s from "../../styles/Vice.module.css";
@@ -56,6 +58,8 @@ const initials = (name: string) =>
 export default function ViceHome() {
   const root = useRef<HTMLDivElement>(null);
   const motion = useMotion();
+  const { lang, t } = useLang();
+  const ar = lang === "ar";
   const [script, setScript] = useState("Dubai");
   const scene = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState<(typeof featuredWork)[number] | null>(
@@ -271,8 +275,8 @@ export default function ViceHome() {
                 <i className={s.skySun} />
               </div>
               <h1 id="hero-title" className={s.skyWord}>
-                <span className={s.heroLine}>Built</span>{" "}
-                <span className={s.heroLine}>to ship</span>
+                <span className={s.heroLine}>{t("Built", "نبنيها")}</span>{" "}
+                <span className={s.heroLine}>{t("to ship", "ونُطلقها")}</span>
               </h1>
               <img
                 className={s.skyline}
@@ -285,18 +289,24 @@ export default function ViceHome() {
 
             <div className={s.hero}>
               <p className={`${s.eyebrow} ${s.heroFade}`}>
-                Abdallah Zaher · Creative full-stack engineer · Dubai
+                {t(
+                  "Abdallah Zaher · Creative full-stack engineer · Dubai",
+                  "عبدالله زاهر · مهندس برمجيات متكامل ومبدع · دبي",
+                )}
               </p>
               <p className={`${s.lede} ${s.heroFade}`}>
-                I build web, mobile and AI products end to end, and I make them
-                feel like something worth opening.
+                {t(
+                  "I build web, mobile and AI products end to end, and I make them feel like something worth opening.",
+                  "أبني منتجات الويب والموبايل والذكاء الاصطناعي من البداية للنهاية، وأجعلها تستحق أن تُفتح.",
+                )}
               </p>
               <div className={`${s.actions} ${s.heroFade}`}>
                 <a href="#missions" className={s.primary}>
-                  See the missions
+                  {t("See the missions", "شاهد المهمات")}
                 </a>
                 <a href={`mailto:${EMAIL}`} className={s.secondary}>
-                  Start a project <ArrowUpRight size={16} />
+                  {t("Start a project", "ابدأ مشروعاً")}{" "}
+                  <ArrowUpRight size={16} />
                 </a>
               </div>
             </div>
@@ -322,8 +332,12 @@ export default function ViceHome() {
               </ul>
             </div>
             <p className={`${s.subtitle} ${s.heroFade}`}>
-              <b>Abdallah:</b> Bring me the big idea. I&apos;ll build it and
-              ship it. <Cassette id="hero" />
+              <b>{t("Abdallah:", "عبدالله:")}</b>{" "}
+              {t(
+                "Bring me the big idea. I'll build it and ship it.",
+                "أحضر لي الفكرة الكبيرة. سأبنيها وأُطلقها.",
+              )}{" "}
+              <Cassette id="hero" />
             </p>
           </div>
         </section>
@@ -344,65 +358,72 @@ export default function ViceHome() {
           aria-labelledby="missions-title"
         >
           <h2 id="missions-title" className={s.bigTitle}>
-            Missions <Cassette id="missions" />
+            {t("Missions", "المهمات")} <Cassette id="missions" />
           </h2>
-          {featuredWork.map((w, i) => (
-            <Fragment key={w.slug}>
-              <article
-                id={`mission-${w.slug}`}
-                className={`${s.mission} ${i % 2 ? s.flip : ""}`}
-                style={{ ["--accent" as string]: w.color }}
-              >
-                <Link
-                  href={`/work/${w.slug}`}
-                  className={s.frame}
-                  aria-label={`Open ${w.title}`}
+          {featuredWork.map((w, i) => {
+            const c = (ar && MISSIONS_AR[w.slug]) || w;
+            return (
+              <Fragment key={w.slug}>
+                <article
+                  id={`mission-${w.slug}`}
+                  className={`${s.mission} ${i % 2 ? s.flip : ""}`}
+                  style={{ ["--accent" as string]: w.color }}
                 >
-                  <img
-                    src={w.image}
-                    srcSet={`${w.image.replace(".webp", "-m.webp")} 800w, ${w.image} 1800w`}
-                    sizes="(max-width: 768px) 90vw, 40vw"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span className={s.frameNo}>
-                    {String(i + 1).padStart(2, "0")}
-                  </span>
-                </Link>
-                <div className={s.missionCopy}>
-                  <p className={s.eyebrow}>
-                    Mission {String(i + 1).padStart(2, "0")} · {w.category}
-                  </p>
-                  <h3>{w.title}</h3>
-                  <p className={s.summary}>{w.summary}</p>
-                  <p className={s.detail}>{w.detail}</p>
-                  <ul>
-                    {w.features.map((f) => (
-                      <li key={f}>{f}</li>
-                    ))}
-                  </ul>
                   <Link
                     href={`/work/${w.slug}`}
-                    className={s.missionLink}
-                    onClick={(e) => {
-                      // a plain click pauses the game; new-tab clicks still open the page
-                      if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-                      e.preventDefault();
-                      track("mission_open", { slug: w.slug });
-                      setPaused(w);
-                    }}
+                    className={s.frame}
+                    aria-label={`Open ${w.title}`}
                   >
-                    Open mission <ArrowUpRight size={16} />
+                    <img
+                      src={w.image}
+                      srcSet={`${w.image.replace(".webp", "-m.webp")} 800w, ${w.image} 1800w`}
+                      sizes="(max-width: 768px) 90vw, 40vw"
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                    <span className={s.frameNo}>
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
                   </Link>
-                  <div className={s.passed} aria-hidden="true">
-                    <b>Mission passed</b>
-                    <span>Shipped to real users</span>
+                  <div className={s.missionCopy}>
+                    <p className={s.eyebrow}>
+                      {t("Mission", "المهمة")} {String(i + 1).padStart(2, "0")}{" "}
+                      · {c.category}
+                    </p>
+                    <h3>{w.title}</h3>
+                    <p className={s.summary}>{c.summary}</p>
+                    <p className={s.detail}>{c.detail}</p>
+                    <ul>
+                      {c.features.map((f) => (
+                        <li key={f}>{f}</li>
+                      ))}
+                    </ul>
+                    <Link
+                      href={`/work/${w.slug}`}
+                      className={s.missionLink}
+                      onClick={(e) => {
+                        // a plain click pauses the game; new-tab clicks still open the page
+                        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                        e.preventDefault();
+                        track("mission_open", { slug: w.slug });
+                        setPaused(w);
+                      }}
+                    >
+                      {t("Open mission", "افتح المهمة")}{" "}
+                      <ArrowUpRight size={16} />
+                    </Link>
+                    <div className={s.passed} aria-hidden="true">
+                      <b>{t("Mission passed", "المهمة نجحت")}</b>
+                      <span>
+                        {t("Shipped to real users", "وصلت لمستخدمين حقيقيين")}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </article>
-            </Fragment>
-          ))}
+                </article>
+              </Fragment>
+            );
+          })}
         </section>
 
         <section
@@ -411,7 +432,7 @@ export default function ViceHome() {
           aria-labelledby="postcards-title"
         >
           <h2 id="postcards-title" className={s.bigTitle}>
-            Many faces of Zaher <Cassette id="postcards" />
+            {t("Many faces of Zaher", "وجوه زاهر")} <Cassette id="postcards" />
           </h2>
           <div className={s.postcards}>
             {POSTCARDS.map((p, i) => (
@@ -422,8 +443,8 @@ export default function ViceHome() {
               >
                 <img src={p.src} alt={p.alt} loading="lazy" />
                 <figcaption>
-                  <b>{p.title}</b>
-                  <span>{p.text}</span>
+                  <b>{(ar && POSTCARDS_AR[i]?.[0]) || p.title}</b>
+                  <span>{(ar && POSTCARDS_AR[i]?.[1]) || p.text}</span>
                 </figcaption>
                 <i aria-hidden="true">{String(i + 1).padStart(2, "0")}</i>
               </figure>
@@ -433,7 +454,7 @@ export default function ViceHome() {
 
         <section id="story" className={s.section} aria-labelledby="story-title">
           <h2 id="story-title" className={s.bigTitle}>
-            The rap sheet <Cassette id="story" />
+            {t("The rap sheet", "صحيفة السوابق")} <Cassette id="story" />
           </h2>
           <div className={s.rapSheet}>
             <figure className={s.mugshot}>
@@ -443,13 +464,16 @@ export default function ViceHome() {
                 loading="lazy"
               />
               <figcaption>
-                <b>Zaher, A.</b>
-                <span>DXB · Most wanted</span>
+                <b dir="ltr">Zaher, A.</b>
+                <span>{t("DXB · Most wanted", "دبي · مطلوب")}</span>
               </figcaption>
             </figure>
             <div className={s.file}>
               <p className={s.fileHead}>
-                Criminal record · {EXPERIENCE.length} counts of shipping
+                {t(
+                  `Criminal record · ${EXPERIENCE.length} counts of shipping`,
+                  `السجل الجنائي · ${EXPERIENCE.length} تهم إطلاق`,
+                )}
               </p>
               <ol className={s.story}>
                 {EXPERIENCE.map((e, i) => (
@@ -464,18 +488,20 @@ export default function ViceHome() {
                         )}
                       </span>
                       <span className={s.count}>
-                        Count {String(i + 1).padStart(2, "0")}
+                        {t("Count", "التهمة")} {String(i + 1).padStart(2, "0")}
                       </span>
                     </span>
                     <strong>{e.company}</strong>
                     <span>
-                      Charged with: <em>{e.role}</em>
+                      {t("Charged with:", "التهمة:")}{" "}
+                      <em>{(ar && ROLES_AR[e.index]?.[0]) || e.role}</em>
                     </span>
                     <span className={s.place}>
-                      {e.period} · {e.location}
+                      {e.period} ·{" "}
+                      {(ar && ROLES_AR[e.index]?.[1]) || e.location}
                     </span>
                     <span className={s.stamp} aria-hidden="true">
-                      Guilty
+                      {t("Guilty", "مُدان")}
                     </span>
                   </li>
                 ))}

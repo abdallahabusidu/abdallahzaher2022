@@ -4638,3 +4638,30 @@
     white-space: normal;
   }
 }
+
+/* Arabic version: Arabic display face, no letter-spacing (it breaks joined letters) */
+.site.ar {
+  --display: var(--ar-display);
+}
+.site.ar main *,
+.site.ar nav * {
+  letter-spacing: 0 !important;
+}
+.site.ar main [dir="rtl"],
+.site.ar main {
+  font-family: Tahoma, "Geeza Pro", "Noto Sans Arabic", Arial, sans-serif;
+}
+/* Arabic letters are taller than Anton's caps: give the headlines room */
+.site.ar .skyWord,
+.site.ar .bigTitle {
+  line-height: 1.25;
+}
+.site.ar .skyWord {
+  top: 20vh;
+}
+@media (max-width: 768px) {
+  .site.ar .skyWord {
+    top: 22vh;
+    font-size: 19vw;
+  }
+}
