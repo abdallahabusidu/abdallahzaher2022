@@ -6,6 +6,7 @@ import {
   Briefcase,
   ChevronLeft,
   Code,
+  FileText,
   Heart,
   Landmark,
   Mail,
@@ -32,6 +33,7 @@ import {
   useProgress,
   type Popup,
 } from "./progress";
+import { track } from "@vercel/analytics";
 import { sfx } from "./sound";
 import { makeBills, openTalk } from "./Overlays";
 import s from "../../styles/Vice.module.css";
@@ -168,8 +170,13 @@ type Cop = {
 const GOAL = 6;
 const LIVES = 3;
 const BOUNTY = 5000;
+const CLOCK = 25;
+const BEST_KEY = "vice-chase-best";
+// fastest getaway in seconds, kept in this browser
+const readBest = () => Number(localStorage.getItem(BEST_KEY)) || 0;
 export function Chase({ done }: { done: (escaped: boolean) => void }) {
-  const [left, setLeft] = useState(25);
+  const [left, setLeft] = useState(CLOCK);
+  const [best] = useState(readBest);
   const [hits, setHits] = useState(0);
   const [lives, setLives] = useState(LIVES);
   const [hurt, setHurt] = useState(0);
@@ -219,9 +226,19 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
     return () => timers.forEach(clearTimeout);
   }, []);
   useEffect(() => {
-    if (hits >= GOAL) done(true);
-    else if (left <= 0 || lives <= 0) done(false);
-  }, [hits, left, lives, done]);
+    if (hits >= GOAL) {
+      const time = CLOCK - left;
+      if (!best || time < best) {
+        localStorage.setItem(BEST_KEY, String(time));
+        popup({ kind: "notify", app: "Getaway", text: `New record: ${time}s` });
+      }
+      track("chase", { result: "escaped", seconds: time });
+      done(true);
+    } else if (left <= 0 || lives <= 0) {
+      track("chase", { result: "busted", hits });
+      done(false);
+    }
+  }, [hits, left, lives, done, best]);
   const fire = (e: React.PointerEvent) => {
     sfx.shot();
     aim.current?.animate([{ scale: 1.5 }, { scale: 1 }], {
@@ -250,6 +267,24 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
     setCops((c) => c.map((x) => (x.id === cop.id ? { ...x, dead: true } : x)));
     setTimeout(() => setCops((c) => c.filter((x) => x.id !== cop.id)), 900);
   };
+  // keyboard play: Space or Enter takes out the cop closest to reaching you
+  const copsRef = useRef(cops);
+  const hitRef = useRef(hit);
+  useEffect(() => {
+    copsRef.current = cops;
+    hitRef.current = hit;
+  });
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== " " && e.key !== "Enter") return;
+      e.preventDefault();
+      sfx.shot();
+      const target = copsRef.current.find((c) => !c.dead);
+      if (target) hitRef.current(target);
+    };
+    addEventListener("keydown", key);
+    return () => removeEventListener("keydown", key);
+  }, []);
   return (
     <div
       className={s.chase}
@@ -272,7 +307,10 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
               <s>{"♥".repeat(LIVES - Math.max(lives, 0))}</s>
             </em>
           </span>
-          <small>Shoot them before they reach you · {money(BOUNTY)} each</small>
+          <small>
+            Shoot them before they reach you · {money(BOUNTY)} each
+            {best ? ` · Best getaway ${best}s` : ""}
+          </small>
         </p>
         {hurt > 0 && (
           <i key={hurt} className={s.hurtFlash} aria-hidden="true" />
@@ -295,6 +333,7 @@ export function Chase({ done }: { done: (escaped: boolean) => void }) {
               e.stopPropagation();
               hit(c);
             }}
+            tabIndex={-1}
             aria-label={`Police ${c.kind}`}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -546,6 +585,7 @@ export function LootLayer() {
 // ---------- Phone: home screen plus apps that open inside it
 const LINKS = [
   { name: "Mail", icon: Mail, href: `mailto:${EMAIL}` },
+  { name: "CV", icon: FileText, href: "/cv" },
   { name: "GitHub", icon: Code, href: "https://github.com/abdallahabusidu" },
   {
     name: "LinkedIn",

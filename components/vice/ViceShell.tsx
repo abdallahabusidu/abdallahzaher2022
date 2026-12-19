@@ -22,10 +22,13 @@ import {
   Gem,
   Landmark,
   Shirt,
+  Smartphone,
   User,
   Users,
   Wallet,
+  X,
 } from "lucide-react";
+import { track } from "@vercel/analytics";
 import { setSound, sfx, soundOn } from "./sound";
 import { CheatMenu, RadioWheel, TalkForm, openTalk } from "./Overlays";
 import {
@@ -72,7 +75,13 @@ const isPhone = () =>
   matchMedia("(max-width: 768px), (pointer: coarse)").matches;
 const noSubscribe = () => () => {};
 
-const LOAD_MS = 3000;
+// First visit: a 3s loading screen (1.8s on phones). Back again: under a second.
+const loadMs = () =>
+  localStorage.getItem("vice-seen")
+    ? 800
+    : matchMedia("(max-width: 768px)").matches
+      ? 1800
+      : 3000;
 
 export const EMAIL = "abdallahabusidu@gmail.com";
 export const PHONE = "+971527759096";
@@ -179,6 +188,11 @@ export default function ViceShell({ children, page, motion }: Props) {
   // The loading screen shows on every full load or refresh, never when
   // moving between pages inside the site
   useEffect(() => {
+    // returning visitors who ticked "skip" go straight in, muted
+    if (!enteredThisLoad && localStorage.getItem("vice-skip")) {
+      enteredThisLoad = true;
+      setSound(false);
+    }
     if (enteredThisLoad) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setLoader("done");
@@ -192,6 +206,7 @@ export default function ViceShell({ children, page, motion }: Props) {
   useEffect(() => {
     if (loader !== "loading") return;
     if (!started.current) started.current = performance.now();
+    const LOAD_MS = loadMs();
     let fontsReady = false;
     document.fonts.ready.then(() => (fontsReady = true));
     const id = setInterval(() => {
@@ -215,6 +230,7 @@ export default function ViceShell({ children, page, motion }: Props) {
 
   const enter = async (withSound: boolean) => {
     enteredThisLoad = true;
+    localStorage.setItem("vice-seen", "1");
     unlock("first");
     if (new Date().getHours() < 5) unlock("nightOwl");
     await setSound(withSound);
@@ -376,6 +392,7 @@ export default function ViceShell({ children, page, motion }: Props) {
         const [account, amount] = PAYOUTS[pay];
         addMoney(account, amount);
         countCheat();
+        track("cheat", { code: pay });
         say(`Cheat activated: +${money(amount)} ${account}`);
         return;
       }
@@ -388,6 +405,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       cheatsRef.current = active ? [...on, code] : on.filter((c) => c !== code);
       setCheats(cheatsRef.current);
       if (active) countCheat();
+      if (active) track("cheat", { code });
       say(active ? CHEATS[code] : `Cheat off: ${code.toLowerCase()}`);
     };
     addEventListener("keydown", key);
@@ -461,6 +479,7 @@ export default function ViceShell({ children, page, motion }: Props) {
   const [radioOpen, setRadioOpen] = useState(false);
   const [talk, setTalk] = useState<string | null>(null);
   const [cheatBook, setCheatBook] = useState(false);
+  const [phoneOpen, setPhoneOpen] = useState(false);
   useEffect(() => {
     const open = (e: Event) => setTalk((e as CustomEvent<string>).detail);
     addEventListener("vice-talk", open);
@@ -529,6 +548,20 @@ export default function ViceShell({ children, page, motion }: Props) {
                 </button>
               </div>
             )}
+            {loader !== "loading" && (
+              <label className={s.skipNext}>
+                <input
+                  type="checkbox"
+                  defaultChecked={false}
+                  onChange={(e) =>
+                    e.target.checked
+                      ? localStorage.setItem("vice-skip", "1")
+                      : localStorage.removeItem("vice-skip")
+                  }
+                />
+                Skip this screen next time
+              </label>
+            )}
           </div>
         </div>
       )}
@@ -586,6 +619,14 @@ export default function ViceShell({ children, page, motion }: Props) {
               <i />
               <i />
             </span>
+          </button>
+          <button
+            className={s.radio}
+            onClick={() => setPhoneOpen(true)}
+            aria-label="Open the phone"
+            title="Phone"
+          >
+            <Smartphone size={16} />
           </button>
           <button
             className={s.radio}
@@ -650,6 +691,7 @@ export default function ViceShell({ children, page, motion }: Props) {
       <LocationTitle />
       {wheel && <SkillWheel close={() => setWheel(false)} />}
       {cheatBook && <CheatMenu close={() => setCheatBook(false)} />}
+      {phoneOpen && <PhonePopup close={() => setPhoneOpen(false)} />}
       {wantedIntro && <WantedIntro done={runFromCops} />}
       {forcedWanted && !wantedIntro && (
         <div className={s.pursuit} aria-hidden="true" />
@@ -792,7 +834,7 @@ function MoneyLine({ value }: { value: number }) {
           {money(Math.abs(change.d))}
         </em>
       )}
-      <b key={change?.id} className={tone}>
+      <b key={`b${change?.id}`} className={tone}>
         {money(shown)}
       </b>
     </span>
@@ -853,6 +895,31 @@ function cityEvent() {
       text: `${what}: −${money(amount)} fine`,
     });
   }
+}
+
+// The same phone, pulled out of the pocket from the HUD on any page
+function PhonePopup({ close }: { close: () => void }) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && close();
+    addEventListener("keydown", esc);
+    return () => removeEventListener("keydown", esc);
+  }, [close]);
+  return (
+    <div className={s.cheatBackdrop} onClick={close}>
+      <div
+        className={s.phonePopup}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Phone"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button className={s.close} onClick={close} aria-label="Close phone">
+          <X size={20} />
+        </button>
+        <PhoneScreen />
+      </div>
+    </div>
+  );
 }
 
 // Contact as an in-game phone with apps that open inside it

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { STATIONS, sfx, stationIndex, tuneTo } from "./sound";
+import { track } from "@vercel/analytics";
 import { earn, madeContact, unlock } from "./progress";
 import { money } from "./money";
 import s from "../../styles/Vice.module.css";
@@ -428,6 +429,7 @@ export function TalkForm({
       "noopener,noreferrer",
     );
     sfx.cheat();
+    track("contact_sent");
     setSent({ name: f.name.split(" ")[0], first: madeContact() });
   };
   if (sent)
