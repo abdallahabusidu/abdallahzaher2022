@@ -60,6 +60,8 @@ export default function Work({ slug }: { slug: string }) {
         <Head>
           <title>{`${m.title} — Abdallah Zaher`}</title>
           <meta name="description" content={m.detail} />
+          <meta property="og:title" content={`${m.title} — Abdallah Zaher`} />
+          <meta property="og:description" content={m.detail} />
         </Head>
         <a className={s.skip} href="#overview">
           Skip to project overview

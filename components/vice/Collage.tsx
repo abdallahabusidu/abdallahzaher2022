@@ -95,7 +95,7 @@ export default function Collage() {
   ];
   return (
     <div className={s.collage}>
-      {panels.map((p, i) => (
+      {panels.map((p) => (
         <figure
           key={p.src}
           className={s.panel}
@@ -109,8 +109,6 @@ export default function Collage() {
             srcSet={`${p.src.replace(".webp", "-s.webp")} 360w, ${p.src.replace(".webp", "-m.webp")} 640w, ${p.src} 1200w`}
             sizes="(max-width: 768px) 40vw, 30vw"
             alt={p.alt}
-            // the loading screen shows these first: load now, the lead panel first
-            fetchPriority={i === 0 ? "high" : "auto"}
             decoding="async"
           />
           <figcaption>{p.title}</figcaption>

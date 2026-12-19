@@ -18,6 +18,11 @@ export default function Home() {
           property="og:description"
           content="Missions in web, mobile and AI, built end to end by Abdallah Zaher."
         />
+        <meta
+          property="og:url"
+          content="https://abdallahzaher2022.vercel.app/"
+        />
+        <link rel="canonical" href="https://abdallahzaher2022.vercel.app/" />
         <meta name="theme-color" content="#0b0612" />
       </Head>
       <ViceHome />

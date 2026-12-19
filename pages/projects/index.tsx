@@ -51,6 +51,11 @@ export default function Projects() {
           name="description"
           content="Browse Abdallah Zaher's complete collection of web, mobile, AI and creative coding projects."
         />
+        <meta property="og:title" content="Side quests — Abdallah Zaher" />
+        <meta
+          property="og:description"
+          content="Web, mobile, AI and creative coding projects by Abdallah Zaher."
+        />
       </Head>
       <section className={s.section} aria-labelledby="archive-title">
         <Link href="/#missions" className={s.missionLink}>

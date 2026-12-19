@@ -6,6 +6,7 @@ import { ArrowUpRight } from "lucide-react";
 import { featuredWork } from "../../data/featuredWork";
 import { EXPERIENCE } from "../../data/experience";
 import ViceShell, { EMAIL, ViceContact, useMotion } from "./ViceShell";
+import { track } from "@vercel/analytics";
 import { sfx } from "./sound";
 import { POSTCARDS } from "./Collage";
 import { CityMap, PauseMenu } from "./Overlays";
@@ -388,6 +389,7 @@ export default function ViceHome() {
                       // a plain click pauses the game; new-tab clicks still open the page
                       if (e.metaKey || e.ctrlKey || e.shiftKey) return;
                       e.preventDefault();
+                      track("mission_open", { slug: w.slug });
                       setPaused(w);
                     }}
                   >
