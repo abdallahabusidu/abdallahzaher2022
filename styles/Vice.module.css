@@ -4665,3 +4665,46 @@
     font-size: 19vw;
   }
 }
+/* Phone nav: two tidy rows. Logo and "Let's talk" on top, the game buttons
+   in a row underneath, so nothing is squeezed or pushed off-screen */
+@media (max-width: 600px) {
+  .nav {
+    align-items: flex-start;
+    padding: 12px 14px;
+  }
+  .brand svg {
+    width: 54px;
+  }
+  .nav nav {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 6px;
+  }
+  .navCta {
+    order: -2;
+  }
+  .nav nav::before {
+    content: "";
+    order: -1;
+    flex-basis: 100%;
+  }
+  .nav nav .radio {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+  }
+  .nav nav .soundToggle {
+    padding: 4px;
+  }
+  .navCta {
+    padding: 8px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .hud {
+    top: 104px;
+  }
+}
