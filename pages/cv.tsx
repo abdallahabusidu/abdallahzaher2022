@@ -73,7 +73,7 @@ export default function CV() {
                 Count {e.index} · {e.period} · {e.location}
               </p>
               <h3>
-                {e.company} <span>— {e.role}</span>
+                {e.company} <span>{e.role}</span>
               </h3>
               <ul>
                 {e.highlights.map((h) => (
@@ -90,7 +90,7 @@ export default function CV() {
             <article key={m.slug} className={s.cvJob}>
               <p className={s.cvLabel}>{m.category}</p>
               <h3>
-                {m.title} <span>— {m.summary}</span>
+                {m.title} <span>{m.summary}</span>
               </h3>
               <p>{m.contribution}</p>
             </article>
